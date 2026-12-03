@@ -6,7 +6,11 @@ Each patch replaces an exact byte sequence inside the decompressed SWF with
 another of the same length, so no offsets or tag lengths change. A patch
 that does not match exactly once aborts the whole run.
 """
-import sys, zlib
+import os, sys, zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import avm1  # noqa: E402
+import inject_cursor  # noqa: E402
 
 PATCHES = [
     (
@@ -47,6 +51,11 @@ def main(src, dst):
         i = body.find(old)
         body[i:i + len(old)] = new
         print("applied:", name)
+    # Inject new AS2 code just before the frame script that starts the editor.
+    body = avm1.insert_before_tag(
+        body, lambda code, data: code == 12 and b"animationId" in data,
+        avm1.do_action_tag(inject_cursor.PROGRAM))
+    print("injected: system cursors (tools/inject_cursor.py)")
     open(dst, "wb").write(bytes(body[:8]) + zlib.compress(bytes(body[8:]), 9))
 
 if __name__ == "__main__":

@@ -18,14 +18,15 @@ The archived `AniMachine.swf` depended on Aniboom's website for almost everythin
 | Export to GIF | Button wired to nothing in this build, and the export window was attached to a container that didn't exist yet | Two tiny SWF patches; the GIF is decoded and encoded in the browser, then offered for download |
 | Sound upload | Uploaded to the server | Upload is caught and stored in the browser (not yet tested end to end, see below) |
 | Help | Opened a dead Aniboom URL | Local `help.html` |
-| Cursor | Hid the real pointer and drew a lagging XP-style cursor that trailed the mouse | Uses your normal system cursor, so there's no lag. The editor no longer shows its tool-specific cursor icons |
+| Cursor | Hid the real pointer and drew a lagging XP-style cursor. Large areas such as the canvas showed the hand | Your normal system cursor, with no lag. The hand only appears on buttons. Proper cursors for move, rotate, resize (the arrow turns to match the handle), pivot, pan, zoom and the colour dropper |
 | Backup / Restore | Flash local storage | Works as before (Ruffle keeps it in browser storage) |
 
 ## How it works
 
 * `site/shim.js` stands in for the old server. Ruffle makes its network requests through `window.fetch`, so the shim answers the editor's `api/*` requests (save, load, icon, sound upload, per-frame GIF upload, create GIF) from IndexedDB. It also provides the `EditorToCompressor` ExternalInterface bridge that the editor expects on the page.
 * `site/gif.js` is a small animated-GIF encoder. The editor sends each frame as run-length encoded pixels compressed with LZW. The shim decodes them and builds the GIF.
-* `tools/patch_swf.py` applies same-length bytecode patches to `original/AniMachine.swf` and writes `site/AniMachine.swf`. Every patch must match exactly once, or nothing is written.
+* `tools/inject_cursor.py` is ActionScript added to the SWF, assembled by `tools/avm1.py`, a tiny AS2 assembler. It sends the editor's cursor changes to `site/cursor.js`, which shows matching CSS cursors, and it turns off the hand cursor on large background clips.
+* `tools/patch_swf.py` applies same-length bytecode patches to `original/AniMachine.swf` and writes `site/AniMachine.swf`. Every patch must match exactly once, or nothing is written. It then injects the cursor code.
 * `tools/as2dis.py` is a minimal AS2 disassembler that was used to work all this out: `python3 -I tools/as2dis.py original/AniMachine.swf asm/`.
 
 ### Server protocol (for reference)
