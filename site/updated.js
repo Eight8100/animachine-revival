@@ -25,8 +25,8 @@
   // ---------- toolbar ----------
   $('btnZoom').onclick = () => { cmd('amZoomReset'); AniMachine.player.focus(); };
 
-  $('btnFrames').onclick = () => {
-    const n = parseInt(prompt('How many frames to add after the current one?', '5'), 10);
+  $('btnFrames').onclick = async () => {
+    const n = parseInt(await AniMachine.ask('How many frames to add after the current one?', { input: '5', ok: 'Add' }), 10);
     if (!(n > 0)) return;
     const count = Math.min(n, 200);
     for (let i = 0; i < count; i++) cmd('amInsertFrame');

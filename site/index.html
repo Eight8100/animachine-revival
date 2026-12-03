@@ -48,6 +48,12 @@
   #colIn { width:30px; height:28px; padding:0; border:1px solid #4a4f59; border-radius:6px; background:none; cursor:pointer; }
   #hexIn { width:72px; background:#1d1f23; color:var(--text); border:1px solid #4a4f59; border-radius:6px; padding:5px 6px; font:13px ui-monospace, monospace; }
   select { background:#3a3e46; color:var(--text); border:1px solid #4a4f59; border-radius:6px; padding:5px 6px; font:inherit; }
+  #ask { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:16px 20px; min-width:300px; max-width:440px; }
+  #ask::backdrop { background:#000a; }
+  #ask p { margin:0 0 12px; }
+  #askIn { width:100%; margin:0 0 12px; background:#1d1f23; color:var(--text); border:1px solid #4a4f59; border-radius:6px; padding:6px 8px; font:inherit; }
+  #ask .row { display:flex; gap:8px; justify-content:flex-end; }
+  #askOk { background:var(--accent); border-color:var(--accent); color:#fff; }
   a.btn { background:var(--accent); color:#fff; border-radius:6px; padding:6px 12px; text-decoration:none; }
 </style>
 </head>
@@ -73,6 +79,7 @@
   <aside id="lib"><h2>Saved in this browser</h2><div id="libList"></div></aside>
 </main>
 <div id="gifBox" hidden><div class="card"><h2>Your GIF</h2><img id="gifImg" alt="Exported animation"><div class="row"><a id="gifDl" class="btn" download="animation.gif">Download GIF</a><button id="pngDl" class="upd">PNG frames (ZIP)</button><button id="vidDl" class="upd">Video</button><button id="gifClose">Close</button></div></div></div>
+<dialog id="ask"><form method="dialog"><p id="askText"></p><input id="askIn" autocomplete="off"><div class="row" style="flex-direction:row-reverse;justify-content:flex-start"><button value="ok" id="askOk">OK</button><button value="cancel" id="askNo">Cancel</button></div></form></dialog>
 <div id="toast"></div>
 <script src="gif.js"></script>
 <script src="shim.js"></script>

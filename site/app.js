@@ -7,9 +7,10 @@
   const MODE = localStorage.getItem('amMode') === 'classic' ? 'classic' : 'updated';
   document.body.classList.toggle('classic', MODE === 'classic');
   $('mode').value = MODE;
-  $('mode').onchange = () => {
-    if (!confirm(`Switch to ${$('mode').value === 'classic' ? 'Classic' : 'Updated'} mode? The editor reloads, so save first.`)) { $('mode').value = MODE; return; }
-    localStorage.setItem('amMode', $('mode').value);
+  $('mode').onchange = async () => {
+    const next = $('mode').value;
+    if (!(await AniMachine.ask(`Switch to ${next === 'classic' ? 'Classic' : 'Updated'} mode? The editor reloads, so save your work first.`, { ok: 'Switch' }))) { $('mode').value = MODE; return; }
+    localStorage.setItem('amMode', next);
     go(currentId);
   };
 
@@ -28,6 +29,26 @@
     toast._t = setTimeout(() => t.classList.remove('show'), ms);
   }
   AniMachine.notice = (m) => toast(m, 4000);
+
+  // In-page replacement for confirm() / prompt(): some browsers and embedded
+  // viewers block native dialogs (they silently answer "Cancel").
+  // Resolves to true/false, or to the typed text (null if cancelled) when input is given.
+  AniMachine.ask = (text, { input, ok = 'OK' } = {}) => new Promise((resolve) => {
+    const d = $('ask'), field = $('askIn');
+    $('askText').textContent = text;
+    $('askOk').textContent = ok;
+    field.hidden = input === undefined;
+    field.value = input === undefined ? '' : String(input);
+    d.onclose = () => {
+      const yes = d.returnValue === 'ok';
+      resolve(input === undefined ? yes : (yes ? field.value : null));
+      if (AniMachine.player) AniMachine.player.focus();
+    };
+    d.returnValue = '';
+    d.showModal();
+    if (input !== undefined) { field.focus(); field.select(); } else $('askOk').focus();
+  });
+  const ask = AniMachine.ask;
 
   let leaving = false;
   function go(id) {
@@ -115,7 +136,7 @@
       ren.textContent = '✎';
       ren.title = 'Rename';
       ren.onclick = async () => {
-        const n = prompt('New name:', d.name);
+        const n = await ask('New name:', { input: d.name, ok: 'Rename' });
         if (!n) return;
         d.name = n.trim();
         await S.put('docs', d.id, d);
@@ -126,7 +147,7 @@
       del.textContent = '✕';
       del.title = 'Delete from this browser';
       del.onclick = async () => {
-        if (!confirm(`Delete "${d.name}" from this browser? Downloaded copies are not affected.`)) return;
+        if (!(await ask(`Delete "${d.name}" from this browser? Downloaded copies are not affected.`, { ok: 'Delete' }))) return;
         await S.del('docs', d.id);
         if (d.id === currentId) go('');
         else renderLib();
@@ -175,8 +196,8 @@
     go(id);
   };
 
-  $('btnNew').onclick = () => {
-    if (confirm('Start a new animation? Unsaved changes in the editor will be lost.')) go('');
+  $('btnNew').onclick = async () => {
+    if (await ask('Start a new animation? Unsaved changes in the editor will be lost.', { ok: 'Start new' })) go('');
   };
   $('btnLib').onclick = () => { $('lib').classList.toggle('open'); renderLib(); };
 
