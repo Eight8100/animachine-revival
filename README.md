@@ -6,14 +6,15 @@ A working, browser-based revival of **AniMachine**, the Aniboom "Shapeshifter" f
 
 Just open the link. There's nothing to install, build or run. It works in any modern browser (Chrome, Edge, Firefox, Safari).
 
-## Classic and Updated mode
+## Modes
 
 A switch at the top right picks between:
 
-* **Classic:** the editor exactly as Aniboom shipped it, with only the two fixes it needs to run (`site/AniMachine-classic.swf`). Original drawn cursor, 145 × 100 GIFs.
+* **Retro:** the editor exactly as Aniboom shipped it, with only the two fixes it needs to run (`site/AniMachine-retro.swf`). Original drawn cursor, 145 × 100 GIFs.
+* **Classic:** Retro plus your system cursor (no drawn cursor, no hand over the whole canvas) and faster GIF export (`site/AniMachine-classic.swf`). Still 145 × 100 GIFs, no extra tools.
 * **Updated** (default): everything below plus quality-of-life extras: system cursors, 435 × 338 GIFs, **⟲ Zoom 100 %**, **+ Frames…** (add many frames at once), a colour box and hex field (RGB / HSL / hex), **Ctrl+A** select all, **Ctrl+D** duplicate, a selection box that follows the shapes' rotation (so stretching a rotated shape no longer skews it), PNG-frames ZIP and video (MP4/WebM) export, and Save As to a folder of your choice where the browser allows it.
 
-Both modes work offline after the first visit (service worker) and can be installed as an app.
+All modes work offline after the first visit (service worker) and can be installed as an app.
 
 ## What was broken, and what this fixes
 
@@ -38,7 +39,7 @@ The archived `AniMachine.swf` depended on Aniboom's website for almost everythin
 * `tools/inject_extras.py` (Updated build only) adds ExternalInterface callbacks (`amSelectAll`, `amDuplicate`, `amZoomReset`, `amInsertFrame`, `amSetColor`, `amGetColor`, `amInfo`) that call the editor's own methods; `site/updated.js` is the page side.
 * `tools/inject_selbox.py` (Updated build only) wraps `TransformTool.Draw` so the box is rebuilt in the shapes' own orientation when they all share one.
 * `site/sw.js` caches every file for offline use.
-* `tools/patch_swf.py` applies same-length bytecode patches to `original/AniMachine.swf` and writes `site/AniMachine.swf`. Every patch must match exactly once, or nothing is written. It then injects the cursor and extras code. `--classic` builds the Classic SWF with only the two export fixes.
+* `tools/patch_swf.py` applies same-length bytecode patches to `original/AniMachine.swf` and writes `site/AniMachine.swf`. Every patch must match exactly once, or nothing is written. It then injects the cursor and extras code. `--classic` builds the Classic SWF (export fixes + system cursors), `--retro` the Retro SWF (export fixes only).
 * `tools/as2dis.py` is a minimal AS2 disassembler that was used to work all this out: `python3 -I tools/as2dis.py original/AniMachine.swf asm/`.
 
 ### Server protocol (for reference)

@@ -109,7 +109,8 @@ def export_preview_scale():
     ]
 
 
-PROGRAM = [
+# Classic build: system cursors, no hand on big areas, faster export (GIF size unchanged).
+CURSOR = [
     ("push", "amSM"), *member(member(var("_global"), "SuperMouse"), "prototype"), "setVar",
     *set_proto("Show", ["n"], [
         *var("this"), ("push", "currentCrsr"), *var("n"), "setMember",
@@ -123,6 +124,8 @@ PROGRAM = [
     *var("_root"), ("push", 1), ("push", "amFix"), "callFunc", "pop",
     *var("_root"), ("push", 1000), *var("amFix"), ("push", 3), ("push", "setInterval"), "callFunc", "pop",
     *export_without_lzw(),
-    *export_preview_scale(),
     ("push", "[AniMachine] cursor injection: SuperMouse "), *var("amSM"), "typeof", "add2", "trace",
 ]
+
+# Updated build: the same, plus a fixed-size preview for the bigger GIF frames.
+PROGRAM = CURSOR + export_preview_scale()

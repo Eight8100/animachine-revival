@@ -4,12 +4,13 @@
   const S = AniMachine.store;
   const params = new URLSearchParams(location.search);
   let currentId = params.get('id') || '';
-  const MODE = localStorage.getItem('amMode') === 'classic' ? 'classic' : 'updated';
-  document.body.classList.toggle('classic', MODE === 'classic');
+  const SWF = { updated: 'AniMachine.swf', classic: 'AniMachine-classic.swf', retro: 'AniMachine-retro.swf' };
+  const MODE = SWF[localStorage.getItem('amMode')] ? localStorage.getItem('amMode') : 'updated';
+  document.body.classList.add(MODE);
   $('mode').value = MODE;
   $('mode').onchange = async () => {
     const next = $('mode').value;
-    if (!(await AniMachine.ask(`Switch to ${next === 'classic' ? 'Classic' : 'Updated'} mode? The editor reloads, so save your work first.`, { ok: 'Switch' }))) { $('mode').value = MODE; return; }
+    if (!(await AniMachine.ask(`Switch to ${next[0].toUpperCase() + next.slice(1)} mode? The editor reloads, so save your work first.`, { ok: 'Switch' }))) { $('mode').value = MODE; return; }
     localStorage.setItem('amMode', next);
     go(currentId);
   };
@@ -71,7 +72,7 @@
     $('stage').appendChild(player);
     AniMachine.player = player;
     await player.ruffle().load({
-      url: MODE === 'classic' ? 'AniMachine-classic.swf' : 'AniMachine.swf',
+      url: SWF[MODE],
       parameters: { id: currentId, caption, isLogged: '1', animatorId: 'local' },
       allowScriptAccess: true,
       autoplay: 'on',

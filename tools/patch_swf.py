@@ -2,9 +2,13 @@
 
 usage: python3 -I tools/patch_swf.py original.swf patched.swf            (Updated build)
        python3 -I tools/patch_swf.py --classic original.swf classic.swf  (Classic build)
+       python3 -I tools/patch_swf.py --retro original.swf retro.swf      (Retro build)
 
-The Classic build only gets the fixes the editor needs to work at all
-(the first CLASSIC_PATCHES patches): original cursor, 145 x 100 GIFs, no extras.
+Retro:   only the two fixes the editor needs to work at all (export button and
+         export window). Original drawn cursor, 145 x 100 GIFs.
+Classic: Retro + system cursors (no drawn cursor, no hand over big areas) and
+         faster GIF export. Still 145 x 100 GIFs, no extra tools.
+Updated: everything (bigger GIFs, extra tools, rotated selection box).
 
 Each patch replaces an exact byte sequence inside the decompressed SWF with
 another of the same length, so no offsets or tag lengths change. A patch
@@ -56,15 +60,21 @@ PATCHES = [
     ),
 ]
 
-CLASSIC_PATCHES = 2  # export button + export window container
+# Which patches (by index into PATCHES) and injected code each build gets.
+BUILDS = {
+    "retro": ([0, 1], None),
+    "classic": ([0, 1, 3], lambda: inject_cursor.CURSOR),
+    "updated": ([0, 1, 2, 3], lambda: inject_cursor.PROGRAM + inject_extras.PROGRAM + inject_selbox.PROGRAM),
+}
 
 
-def main(src, dst, classic=False):
+def main(src, dst, build="updated"):
+    which, code = BUILDS[build]
     raw = open(src, "rb").read()
     if raw[:3] != b"CWS":
         sys.exit("expected a zlib-compressed SWF (CWS)")
     body = bytearray(raw[:8] + zlib.decompress(raw[8:]))
-    for name, old, new in (PATCHES[:CLASSIC_PATCHES] if classic else PATCHES):
+    for name, old, new in (PATCHES[i] for i in which):
         assert len(old) == len(new), name
         n = body.count(old)
         if n != 1:
@@ -72,17 +82,19 @@ def main(src, dst, classic=False):
         i = body.find(old)
         body[i:i + len(old)] = new
         print("applied:", name)
-    if classic:
+    if code is None:
         open(dst, "wb").write(bytes(body[:8]) + zlib.compress(bytes(body[8:]), 9))
         return
     # Inject new AS2 code just before the frame script that starts the editor.
     body = avm1.insert_before_tag(
         body, lambda code, data: code == 12 and b"animationId" in data,
-        avm1.do_action_tag(inject_cursor.PROGRAM + inject_extras.PROGRAM + inject_selbox.PROGRAM))
-    print("injected: system cursors and editor commands (tools/inject_cursor.py, tools/inject_extras.py, tools/inject_selbox.py)")
+        avm1.do_action_tag(code()))
+    print("injected:", "system cursors" if build == "classic" else "system cursors and editor extras")
     open(dst, "wb").write(bytes(body[:8]) + zlib.compress(bytes(body[8:]), 9))
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    classic = args[:1] == ["--classic"]
-    main(*args[classic:], classic=classic)
+    build = "updated"
+    if args and args[0] in ("--classic", "--retro"):
+        build = args.pop(0)[2:]
+    main(*args, build=build)
