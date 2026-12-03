@@ -11,7 +11,7 @@ Just open the link. There's nothing to install, build or run. It works in any mo
 A switch at the top right picks between:
 
 * **Classic:** the editor exactly as Aniboom shipped it, with only the two fixes it needs to run (`site/AniMachine-classic.swf`). Original drawn cursor, 145 × 100 GIFs.
-* **Updated** (default): everything below plus quality-of-life extras: system cursors, 435 × 338 GIFs, **⟲ Zoom 100 %**, **+ Frames…** (add many frames at once), a colour box and hex field (RGB / HSL / hex), **Ctrl+A** select all, **Ctrl+D** duplicate, PNG-frames ZIP and video (MP4/WebM) export, and Save As to a folder of your choice where the browser allows it.
+* **Updated** (default): everything below plus quality-of-life extras: system cursors, 435 × 338 GIFs, **⟲ Zoom 100 %**, **+ Frames…** (add many frames at once), a colour box and hex field (RGB / HSL / hex), **Ctrl+A** select all, **Ctrl+D** duplicate, a selection box that follows the shapes' rotation (so stretching a rotated shape no longer skews it), PNG-frames ZIP and video (MP4/WebM) export, and Save As to a folder of your choice where the browser allows it.
 
 Both modes work offline after the first visit (service worker) and can be installed as an app.
 
@@ -36,6 +36,7 @@ The archived `AniMachine.swf` depended on Aniboom's website for almost everythin
 * `site/gif.js` is a small animated-GIF encoder. The editor sends each frame as run-length encoded pixels compressed with LZW. The shim decodes them and builds the GIF.
 * `tools/inject_cursor.py` is ActionScript added to the SWF, assembled by `tools/avm1.py`, a tiny AS2 assembler. It sends the editor's cursor changes to `site/cursor.js`, which shows matching CSS cursors, and it turns off the hand cursor on large background clips.
 * `tools/inject_extras.py` (Updated build only) adds ExternalInterface callbacks (`amSelectAll`, `amDuplicate`, `amZoomReset`, `amInsertFrame`, `amSetColor`, `amGetColor`, `amInfo`) that call the editor's own methods; `site/updated.js` is the page side.
+* `tools/inject_selbox.py` (Updated build only) wraps `TransformTool.Draw` so the box is rebuilt in the shapes' own orientation when they all share one.
 * `site/sw.js` caches every file for offline use.
 * `tools/patch_swf.py` applies same-length bytecode patches to `original/AniMachine.swf` and writes `site/AniMachine.swf`. Every patch must match exactly once, or nothing is written. It then injects the cursor and extras code. `--classic` builds the Classic SWF with only the two export fixes.
 * `tools/as2dis.py` is a minimal AS2 disassembler that was used to work all this out: `python3 -I tools/as2dis.py original/AniMachine.swf asm/`.

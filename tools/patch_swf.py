@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import avm1  # noqa: E402
 import inject_cursor  # noqa: E402
 import inject_extras  # noqa: E402
+import inject_selbox  # noqa: E402
 
 # Width of exported GIFs in pixels (the editor's own default was 145).
 GIF_WIDTH = inject_cursor.GIF_WIDTH
@@ -77,8 +78,8 @@ def main(src, dst, classic=False):
     # Inject new AS2 code just before the frame script that starts the editor.
     body = avm1.insert_before_tag(
         body, lambda code, data: code == 12 and b"animationId" in data,
-        avm1.do_action_tag(inject_cursor.PROGRAM + inject_extras.PROGRAM))
-    print("injected: system cursors and editor commands (tools/inject_cursor.py, tools/inject_extras.py)")
+        avm1.do_action_tag(inject_cursor.PROGRAM + inject_extras.PROGRAM + inject_selbox.PROGRAM))
+    print("injected: system cursors and editor commands (tools/inject_cursor.py, tools/inject_extras.py, tools/inject_selbox.py)")
     open(dst, "wb").write(bytes(body[:8]) + zlib.compress(bytes(body[8:]), 9))
 
 if __name__ == "__main__":
