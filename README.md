@@ -1,6 +1,6 @@
 # AniMachine Revival
 
-A working, browser-based revival of **AniMachine**, the Anyboom "Shapeshifter" frame-by-frame shape animator (Flash 8 / ActionScript 2, "Beta 0.700"). It runs on [Ruffle](https://ruffle.rs), so it needs no Flash plugin and none of Anyboom's long-gone servers.
+A working, browser-based revival of **AniMachine**, the Aniboom "Shapeshifter" frame-by-frame shape animator (Flash 8 / ActionScript 2, "Beta 0.700"). It runs on [Ruffle](https://ruffle.rs), so it needs no Flash plugin and none of Aniboom's long-gone servers.
 
 ## ▶ Use it: **https://eight8100.github.io/animachine-revival/**
 
@@ -8,7 +8,7 @@ Just open the link. There's nothing to install, build or run. It works in any mo
 
 ## What was broken, and what this fixes
 
-The archived `AniMachine.swf` depended on Anyboom's website for almost everything. On its own it stopped at **"Loading Config"** forever.
+The archived `AniMachine.swf` depended on Aniboom's website for almost everything. On its own it stopped at **"Loading Config"** forever.
 
 | Feature | Original SWF today | This revival |
 |---|---|---|
@@ -17,7 +17,7 @@ The archived `AniMachine.swf` depended on Anyboom's website for almost everythin
 | Load / open | Server only | **My animations** list, plus **Open file…** and **Download file** (`.animachine`, plain XML) |
 | Export to GIF | Button wired to nothing in this build, and the export window was attached to a container that didn't exist yet | Two tiny SWF patches; the GIF is decoded and encoded in the browser, then offered for download |
 | Sound upload | Uploaded to the server | Upload is caught and stored in the browser (not yet tested end to end, see below) |
-| Help | Opened a dead Anyboom URL | Local `help.html` |
+| Help | Opened a dead Aniboom URL | Local `help.html` |
 | Cursor | Hid the real pointer and drew a lagging XP-style cursor that trailed the mouse | Uses your normal system cursor, so there's no lag. The editor no longer shows its tool-specific cursor icons |
 | Backup / Restore | Flash local storage | Works as before (Ruffle keeps it in browser storage) |
 
@@ -63,10 +63,10 @@ Then open <http://localhost:8790/>. The server logs every request to `requests.l
 * Saved animations live in the browser that made them. Clearing site data deletes them, so download a copy.
 * GIFs come out at the editor's built-in size, 145 × 100 pixels.
 * Uploaded sounds stay in the browser and are not inside downloaded files.
-* Old files saved on Anyboom's servers can't be opened if they used the server's compression format.
+* Old files saved on Aniboom's servers can't be opened if they used the server's compression format.
 
 ## Credits and licences
 
-* AniMachine / Shapeshifter: originally made by Anyboom. The SWF in `original/` is the archived build, kept unchanged.
+* AniMachine / Shapeshifter: originally made by Aniboom. The SWF in `original/` is the archived build, kept unchanged.
 * [Ruffle](https://github.com/ruffle-rs/ruffle) (MIT or Apache-2.0), bundled in `site/ruffle/` with its licence files.
 * The revival code (`site/*.js`, `site/*.html`, `tools/`) is new work.

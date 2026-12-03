@@ -1,7 +1,7 @@
 /*
  * AniMachine offline shim.
  *
- * The original editor talked to Anyboom's servers for config, save, load,
+ * The original editor talked to Aniboom's servers for config, save, load,
  * icons, sound uploads and GIF export, and to a page-side "compressor" over
  * ExternalInterface. Those are gone, so this file stands in for all of them:
  * it intercepts the SWF's requests (Ruffle fetches through window.fetch) and
@@ -249,7 +249,7 @@
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       return await new Response(stream).text();
     } catch (e) {
-      AniMachine.notice('This file uses a compression format from the old Anyboom server that cannot be read.');
+      AniMachine.notice('This file uses a compression format from the old Aniboom server that cannot be read.');
       throw e;
     }
   }
