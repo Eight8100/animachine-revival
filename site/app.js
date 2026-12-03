@@ -5,9 +5,16 @@
   const params = new URLSearchParams(location.search);
   let currentId = params.get('id') || '';
 
-  function toast(msg, ms = 2500) {
+  function toast(msg, ms = 2500, action) {
     const t = $('toast');
     t.textContent = msg;
+    if (action) {
+      const b = document.createElement('button');
+      b.textContent = action.label;
+      b.onclick = () => { t.classList.remove('show'); action.fn(); };
+      t.appendChild(b);
+    }
+    t.classList.toggle('has-action', !!action);
     t.classList.add('show');
     clearTimeout(toast._t);
     toast._t = setTimeout(() => t.classList.remove('show'), ms);
@@ -61,7 +68,7 @@
     history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
     const doc = await S.get('docs', id);
     setTitle(doc && doc.name);
-    toast('Saved in this browser. Use "Download file" to keep a copy.');
+    toast('Saved in this browser.', 12000, { label: '⬇ Download a copy', fn: () => download(doc) });
     renderLib();
   };
 

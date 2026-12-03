@@ -12,6 +12,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import avm1  # noqa: E402
 import inject_cursor  # noqa: E402
 
+# Width of exported GIFs in pixels (the editor's own default was 145).
+GIF_WIDTH = inject_cursor.GIF_WIDTH
+GIF_HEIGHT = GIF_WIDTH * 700 // 900  # the editor's document is 900 x 700
+
 PATCHES = [
     (
         "Export button: call Main.showExportWindow() instead of the never-created exportWindow.Show",
@@ -26,6 +30,14 @@ PATCHES = [
         bytes.fromhex("96 0700 0703000000 0801 1C 96 0200 0819 4E 96 0200 081A 52".replace(" ", "")),
         # push 3, '_root'; getVar; push 'popupContainer'; getMember; push 'attachMovie'; callMethod
         bytes.fromhex("96 0700 0703000000 089A 1C 96 0200 089B 4E 96 0200 081A 52".replace(" ", "")),
+    ),
+    (
+        "GIF export: capture frames at GIF_WIDTH x GIF_HEIGHT instead of 145 x 100 (export preview stays small)",
+        # push r1, 'currentImage', 100, 145, 2, r1, 'currentImageNum'
+        bytes.fromhex("0401 0836 0764000000 0791000000 0702000000 0401 0848".replace(" ", "")),
+        bytes.fromhex("0401 0836".replace(" ", "")) + b"\x07" + GIF_HEIGHT.to_bytes(4, "little")
+        + b"\x07" + GIF_WIDTH.to_bytes(4, "little")
+        + bytes.fromhex("0702000000 0401 0848".replace(" ", "")),
     ),
     (
         "Cursor: keep the system cursor (Mouse.show instead of Mouse.hide) and don't attach the drawn cursor",

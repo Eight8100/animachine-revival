@@ -1,4 +1,4 @@
-"""AS2 code injected into AniMachine for proper system cursors.
+"""AS2 code injected into AniMachine: proper system cursors, faster GIF export.
 
 * SuperMouse (the app's cursor manager) no longer draws a cursor: each
   cursor change is forwarded to the page as amCursor(name) / amCursorRot(deg),
@@ -10,6 +10,7 @@
 from avm1 import UNDEF  # noqa: F401  (handy when editing)
 
 BIG_W, BIG_H = 160, 110  # stage pixels; anything larger is "background"
+GIF_WIDTH = 435  # exported GIF width in pixels (the editor's own was 145)
 
 
 def var(name):
@@ -72,6 +73,42 @@ def handle_angle():
     ]
 
 
+def export_without_lzw():
+    """ExportWindow.compressImage: skip the slow AS2 LZW pass and tag the frame
+    with its real size ("WxH:" + RLE data); the page decodes it (site/shim.js)."""
+    img = member(var("this"), "currentImage")
+    return [
+        *member(var("_global"), "ExportWindow"), ("push", "prototype"), "getMember",
+        ("push", "compressImage"),
+        ("func", [], [
+            *var("this"), ("push", "imageData"),
+            *member(img, "width"), ("push", "x"), "add2", *member(img, "height"), "add2",
+            ("push", ":"), "add2", *member(var("this"), "imageData"), "add2",
+            "setMember",
+            *var("this"), ("push", "state"), *member(member(var("_global"), "ExportWindow"), "STATE_COMPRESS_DONE"),
+            "setMember",
+        ]),
+        "setMember",
+    ]
+
+
+def export_preview_scale():
+    """The export dialog shows each captured frame in a 145 x 100 box; keep it that size."""
+    proto = member(member(var("_global"), "ExportWindow"), "prototype")
+    box = member(member(var("this"), "g"), "imageContainer")
+    pct = 100.0 * min(145 / GIF_WIDTH, 100 / (GIF_WIDTH * 700 // 900))
+    return [
+        *proto, ("push", "amStartProcess"), *member(proto, "startProcess"), "setMember",
+        *proto, ("push", "startProcess"),
+        ("func", [], [
+            ("push", 0), *var("this"), ("push", "amStartProcess"), "callMethod", "pop",
+            *box, ("push", "_xscale"), ("push", pct), "setMember",
+            *box, ("push", "_yscale"), ("push", pct), "setMember",
+        ]),
+        "setMember",
+    ]
+
+
 PROGRAM = [
     ("push", "amSM"), *member(member(var("_global"), "SuperMouse"), "prototype"), "setVar",
     *set_proto("Show", ["n"], [
@@ -85,5 +122,7 @@ PROGRAM = [
     *var("_global"), ("push", "amFix"), ("func", ["mc"], amfix_body()), "setMember",
     *var("_root"), ("push", 1), ("push", "amFix"), "callFunc", "pop",
     *var("_root"), ("push", 1000), *var("amFix"), ("push", 3), ("push", "setInterval"), "callFunc", "pop",
+    *export_without_lzw(),
+    *export_preview_scale(),
     ("push", "[AniMachine] cursor injection: SuperMouse "), *var("amSM"), "typeof", "add2", "trace",
 ]

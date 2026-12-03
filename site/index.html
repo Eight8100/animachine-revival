@@ -31,12 +31,14 @@
   .empty { color:var(--dim); padding:0 12px; }
   #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:#111; border:1px solid var(--line); padding:8px 14px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; }
   #toast.show { opacity:1; }
+  #toast.has-action { pointer-events:auto; display:flex; align-items:center; gap:12px; }
+  #toast button, #btnDl:not(:disabled) { background:var(--accent); border-color:var(--accent); color:#fff; }
   input[type=file] { display:none; }
   #gifBox { position:fixed; inset:0; background:#000a; display:flex; align-items:center; justify-content:center; }
   #gifBox[hidden] { display:none; }
   #gifBox .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 20px; text-align:center; }
   #gifBox h2 { margin:0 0 12px; font-size:16px; }
-  #gifBox img { image-rendering:pixelated; width:min(70vw, 580px); background:#fff; display:block; margin:0 auto 12px; }
+  #gifBox img { max-width:min(80vw, 900px); max-height:70vh; background:#fff; display:block; margin:0 auto 12px; }
   #gifBox .row { display:flex; gap:8px; justify-content:center; }
   a.btn { background:var(--accent); color:#fff; border-radius:6px; padding:6px 12px; text-decoration:none; }
 </style>
@@ -47,7 +49,7 @@
   <button id="btnNew" title="Start a new animation">New</button>
   <button id="btnLib" title="Animations saved in this browser">My animations</button>
   <label class="btn" title="Open an .animachine file from your computer">Open file…<input type="file" id="fileIn" accept=".animachine,.xml,text/xml"></label>
-  <button id="btnDl" title="Download the current animation as a file" disabled>Download file</button>
+  <button id="btnDl" title="Download the current animation as an .animachine file (save it in the editor first)" disabled>⬇ Download</button>
   <span id="title"></span>
 </header>
 <main>

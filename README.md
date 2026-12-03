@@ -14,7 +14,7 @@ The archived `AniMachine.swf` depended on Aniboom's website for almost everythin
 |---|---|---|
 | Start-up | Stuck on "Loading Config" (needed `config.xml` from the server) | Ships its own `config.xml` |
 | Save | Stuck on "Compressing Data" (needed a compressor script on the host page, then a server upload) | Compressor and save handled in the page. Animations are stored in the browser (IndexedDB) |
-| Load / open | Server only | **My animations** list, plus **Open file…** and **Download file** (`.animachine`, plain XML) |
+| Load / open | Server only | **My animations** list, plus **Open file…** and **⬇ Download** (`.animachine`, plain XML) |
 | Export to GIF | Button wired to nothing in this build, and the export window was attached to a container that didn't exist yet | Two tiny SWF patches; the GIF is decoded and encoded in the browser, then offered for download |
 | Sound upload | Uploaded to the server | Upload is caught and stored in the browser (not yet tested end to end, see below) |
 | Help | Opened a dead Aniboom URL | Local `help.html` |
@@ -62,7 +62,7 @@ Then open <http://localhost:8790/>. The server logs every request to `requests.l
 ## Known limits
 
 * Saved animations live in the browser that made them. Clearing site data deletes them, so download a copy.
-* GIFs come out at the editor's built-in size, 145 × 100 pixels.
+* GIFs come out at 435 × 338 pixels (three times the original 145 × 100). Export takes a few seconds per frame, because the editor reads every pixel in ActionScript.
 * Uploaded sounds stay in the browser and are not inside downloaded files.
 * Old files saved on Aniboom's servers can't be opened if they used the server's compression format.
 

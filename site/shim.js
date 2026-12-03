@@ -180,10 +180,15 @@
   const gifFrames = new Map(); // frame key -> {w,h,px}
   routes.sendImage = async (q, req) => {
     const p = new URLSearchParams(await req.text());
-    const w = +p.get('width') || 145, h = +p.get('height') || 100;
+    let w = +p.get('width') || 145, h = +p.get('height') || 100;
     const bgs = p.get('bgcolor') || '\x02\x02\x02';
     const bg = bgs.length === 3 ? col3(bgs, 0) : 0xffffff;
-    gifFrames.set(p.get('frame'), { w, h, px: rleDecode(lzwDecompress(p.get('data') || ''), w, h, bg) });
+    let data = p.get('data') || '';
+    // The patched editor skips its LZW step and prefixes the real size: "WxH:" + RLE.
+    const m = /^(\d+)x(\d+):/.exec(data);
+    if (m) { w = +m[1]; h = +m[2]; data = data.slice(m[0].length); }
+    else data = lzwDecompress(data);
+    gifFrames.set(p.get('frame'), { w, h, px: rleDecode(data, w, h, bg) });
     return xmlResponse('<DONE/>');
   };
   routes.createGif = async (q, req) => {
