@@ -1,6 +1,10 @@
 """Apply AniMachine fixes to the original SWF.
 
-usage: python3 -I tools/patch_swf.py original.swf patched.swf
+usage: python3 -I tools/patch_swf.py original.swf patched.swf            (Updated build)
+       python3 -I tools/patch_swf.py --classic original.swf classic.swf  (Classic build)
+
+The Classic build only gets the fixes the editor needs to work at all
+(the first CLASSIC_PATCHES patches): original cursor, 145 x 100 GIFs, no extras.
 
 Each patch replaces an exact byte sequence inside the decompressed SWF with
 another of the same length, so no offsets or tag lengths change. A patch
@@ -11,6 +15,7 @@ import os, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import avm1  # noqa: E402
 import inject_cursor  # noqa: E402
+import inject_extras  # noqa: E402
 
 # Width of exported GIFs in pixels (the editor's own default was 145).
 GIF_WIDTH = inject_cursor.GIF_WIDTH
@@ -50,12 +55,15 @@ PATCHES = [
     ),
 ]
 
-def main(src, dst):
+CLASSIC_PATCHES = 2  # export button + export window container
+
+
+def main(src, dst, classic=False):
     raw = open(src, "rb").read()
     if raw[:3] != b"CWS":
         sys.exit("expected a zlib-compressed SWF (CWS)")
     body = bytearray(raw[:8] + zlib.decompress(raw[8:]))
-    for name, old, new in PATCHES:
+    for name, old, new in (PATCHES[:CLASSIC_PATCHES] if classic else PATCHES):
         assert len(old) == len(new), name
         n = body.count(old)
         if n != 1:
@@ -63,12 +71,17 @@ def main(src, dst):
         i = body.find(old)
         body[i:i + len(old)] = new
         print("applied:", name)
+    if classic:
+        open(dst, "wb").write(bytes(body[:8]) + zlib.compress(bytes(body[8:]), 9))
+        return
     # Inject new AS2 code just before the frame script that starts the editor.
     body = avm1.insert_before_tag(
         body, lambda code, data: code == 12 and b"animationId" in data,
-        avm1.do_action_tag(inject_cursor.PROGRAM))
-    print("injected: system cursors (tools/inject_cursor.py)")
+        avm1.do_action_tag(inject_cursor.PROGRAM + inject_extras.PROGRAM))
+    print("injected: system cursors and editor commands (tools/inject_cursor.py, tools/inject_extras.py)")
     open(dst, "wb").write(bytes(body[:8]) + zlib.compress(bytes(body[8:]), 9))
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    args = sys.argv[1:]
+    classic = args[:1] == ["--classic"]
+    main(*args[classic:], classic=classic)

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AniMachine</title>
 <link rel="icon" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a2d33">
 <style>
   :root { --bg:#1d1f23; --panel:#2a2d33; --line:#3a3e46; --text:#e8e8ea; --dim:#9a9ea8; --accent:#e0352b; }
   * { box-sizing: border-box; }
@@ -40,6 +42,12 @@
   #gifBox h2 { margin:0 0 12px; font-size:16px; }
   #gifBox img { max-width:min(80vw, 900px); max-height:70vh; background:#fff; display:block; margin:0 auto 12px; }
   #gifBox .row { display:flex; gap:8px; justify-content:center; }
+  body.classic .upd { display:none !important; }
+  .upd { display:inline-flex; align-items:center; gap:6px; }
+  #upbar { display:flex; align-items:center; gap:6px; padding:0 0 0 8px; border-left:1px solid var(--line); }
+  #colIn { width:30px; height:28px; padding:0; border:1px solid #4a4f59; border-radius:6px; background:none; cursor:pointer; }
+  #hexIn { width:72px; background:#1d1f23; color:var(--text); border:1px solid #4a4f59; border-radius:6px; padding:5px 6px; font:13px ui-monospace, monospace; }
+  select { background:#3a3e46; color:var(--text); border:1px solid #4a4f59; border-radius:6px; padding:5px 6px; font:inherit; }
   a.btn { background:var(--accent); color:#fff; border-radius:6px; padding:6px 12px; text-decoration:none; }
 </style>
 </head>
@@ -50,18 +58,27 @@
   <button id="btnLib" title="Animations saved in this browser">My animations</button>
   <label class="btn" title="Open an .animachine file from your computer">Open file…<input type="file" id="fileIn" accept=".animachine,.xml,text/xml"></label>
   <button id="btnDl" title="Download the current animation as an .animachine file (save it in the editor first)" disabled>⬇ Download</button>
+  <span id="upbar" class="upd">
+    <button id="btnZoom" title="Back to 100 % zoom, centred">⟲ Zoom 100 %</button>
+    <button id="btnFrames" title="Add several frames at once (copies of the current frame)">+ Frames…</button>
+    <input type="color" id="colIn" title="Pick a colour (also takes RGB / HSL / hex) for the selected shapes">
+    <input id="hexIn" maxlength="7" placeholder="hex" title="Type a hex colour, like FF8800, then Enter" spellcheck="false">
+  </span>
   <span id="title"></span>
+  <label title="Classic: the editor exactly as Aniboom shipped it (only the fixes it needs to run). Updated: modern cursors, bigger GIFs and the extra tools.">Mode
+    <select id="mode"><option value="updated">Updated</option><option value="classic">Classic</option></select></label>
 </header>
 <main>
   <div id="stage"></div>
   <aside id="lib"><h2>Saved in this browser</h2><div id="libList"></div></aside>
 </main>
-<div id="gifBox" hidden><div class="card"><h2>Your GIF</h2><img id="gifImg" alt="Exported animation"><div class="row"><a id="gifDl" class="btn" download="animation.gif">Download GIF</a><button id="gifClose">Close</button></div></div></div>
+<div id="gifBox" hidden><div class="card"><h2>Your GIF</h2><img id="gifImg" alt="Exported animation"><div class="row"><a id="gifDl" class="btn" download="animation.gif">Download GIF</a><button id="pngDl" class="upd">PNG frames (ZIP)</button><button id="vidDl" class="upd">Video</button><button id="gifClose">Close</button></div></div></div>
 <div id="toast"></div>
 <script src="gif.js"></script>
 <script src="shim.js"></script>
 <script src="cursor.js"></script>
 <script src="ruffle/ruffle.js"></script>
+<script src="updated.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

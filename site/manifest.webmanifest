@@ -1,0 +1,11 @@
+{
+  "name": "AniMachine",
+  "short_name": "AniMachine",
+  "description": "The Aniboom Shapeshifter animation tool, revived.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1f23",
+  "theme_color": "#2a2d33",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

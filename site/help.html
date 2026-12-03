@@ -17,15 +17,33 @@
 <h1><span>Ani</span>Machine help</h1>
 <p>AniMachine (from the Aniboom "Shapeshifter") is a frame-by-frame animation tool built from simple shapes. This copy runs in your browser through <a href="https://ruffle.rs">Ruffle</a>, without a Flash plugin or the old Aniboom servers.</p>
 
+<h2>Classic and Updated mode</h2>
+<p>Pick the mode at the top right of the page. Your animations work in both.</p>
+<ul>
+  <li><b>Classic</b> is the editor exactly as Aniboom shipped it, with only the fixes it needs to run: its own drawn cursor, 145 × 100 GIFs, nothing added.</li>
+  <li><b>Updated</b> adds the extras below: your normal mouse cursor, bigger GIFs (435 × 338), and a toolbar at the top of the page.</li>
+</ul>
+<h3>Updated mode extras</h3>
+<ul>
+  <li><b>⟲ Zoom 100 %</b> puts the view back to normal size, centred.</li>
+  <li><b>+ Frames…</b> adds several frames at once (copies of the current frame).</li>
+  <li><b>Colour box and hex field:</b> pick a colour with your system's colour picker (RGB, HSL or hex), or type a hex value like <code>FF8800</code> and press Enter. It colours the selected shapes.</li>
+  <li><b>Ctrl + A</b> selects every shape in the frame, <b>Ctrl + D</b> duplicates the selection.</li>
+  <li><b>Export</b> also offers <b>PNG frames (ZIP)</b> and <b>Video</b> (MP4, or WebM in browsers that can't record MP4).</li>
+  <li><b>⬇ Download</b> lets you choose the folder and file name in browsers that allow it (Chrome, Edge).</li>
+</ul>
+
 <h2>Basics</h2>
 <ul>
   <li><b>Add a shape:</b> click a shape button (circle, square, triangle, half circle) to drop it in the middle, or drag it from the toolbox to where you want it.</li>
   <li><b>Change a shape:</b> use the selection tool, then drag the handles to move, scale and rotate.</li>
   <li><b>Animate:</b> add a frame, then move or change the shapes. Use onion skin to see the previous frame.</li>
-  <li><b>Groups:</b> select shapes and press the plus button to gather them into a group.</li>
+  <li><b>Groups:</b> select shapes and press the plus button to gather them into a group. Hold <kbd>G</kbd> and click a shape to select its whole group on the canvas.</li>
+  <li><b>Add to a selection:</b> hold <kbd>Shift</kbd> and click shapes.</li>
 </ul>
 
 <h2>Saving</h2>
+<p>AniMachine also works offline once you've opened it online, and your browser may offer to install it as an app.</p>
 <p class="note">Your work is saved <b>in this browser</b> (on this computer and in this browser only). Use <b>⬇ Download</b> at the top of the page to keep a copy, and <b>Open file…</b> to load it again on any computer.</p>
 <ul>
   <li><b>SAVE</b> (in the editor) stores the animation in the browser. Find it again under <b>My animations</b>.</li>
@@ -40,6 +58,12 @@
   <tr><td>Selection</td><td>Select and transform shapes</td><td><kbd>q</kbd></td></tr>
   <tr><td>Hand</td><td>Move the view</td><td><kbd>Space</kbd> + drag</td></tr>
   <tr><td>Undo</td><td>Undo the last command</td><td><kbd>z</kbd></td></tr>
+  <tr><td>Copy / cut / paste</td><td>Copy, cut or paste the selected shapes</td><td><kbd>c</kbd> / <kbd>x</kbd> / <kbd>v</kbd> (Ctrl works too)</td></tr>
+  <tr><td>Delete</td><td>Delete the selected shapes</td><td><kbd>Delete</kbd></td></tr>
+  <tr><td>Nudge</td><td>Move the selection 1 pixel (10 with Shift)</td><td>Arrow keys</td></tr>
+  <tr><td>Zoom</td><td>Zoom in or out</td><td><kbd>=</kbd> / <kbd>-</kbd>, or the mouse wheel</td></tr>
+  <tr><td>Sound slots</td><td>Same as clicking sound slot 1–4</td><td><kbd>1</kbd>–<kbd>4</kbd></td></tr>
+  <tr><td>Select all / duplicate</td><td>Updated mode only</td><td><kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td></tr>
   <tr><td>Invert</td><td>Invert the colour of the selected shapes</td><td><kbd>/</kbd></td></tr>
   <tr><td>Step forward / backwards</td><td>Move the selected shapes up or down one layer</td><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>Ctrl</kbd>+<kbd>↓</kbd></td></tr>
   <tr><td>Wire-frame</td><td>Toggle wire-frame view</td><td><kbd>w</kbd></td></tr>

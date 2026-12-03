@@ -19,7 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check the SWF patches still apply
-        run: python3 -I tools/patch_swf.py original/AniMachine.swf /tmp/check.swf && cmp /tmp/check.swf site/AniMachine.swf
+        run: |
+          python3 -I tools/patch_swf.py original/AniMachine.swf /tmp/check.swf && cmp /tmp/check.swf site/AniMachine.swf
+          python3 -I tools/patch_swf.py --classic original/AniMachine.swf /tmp/classic.swf && cmp /tmp/classic.swf site/AniMachine-classic.swf
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

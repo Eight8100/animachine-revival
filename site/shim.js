@@ -203,6 +203,7 @@
       width: frames[0].w, height: frames[0].h,
       frames: frames.map((f) => f.px), delayMs: +p.get('delay') || 83,
     });
+    AniMachine.lastExport = { width: frames[0].w, height: frames[0].h, frames: frames.map((f) => f.px), delayMs: +p.get('delay') || 83 };
     const url = URL.createObjectURL(new Blob([bytes], { type: 'image/gif' }));
     return xmlResponse(`<DONE gifPath="${xmlEscape(url)}"/>`);
   };

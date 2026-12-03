@@ -4,6 +4,14 @@
   const S = AniMachine.store;
   const params = new URLSearchParams(location.search);
   let currentId = params.get('id') || '';
+  const MODE = localStorage.getItem('amMode') === 'classic' ? 'classic' : 'updated';
+  document.body.classList.toggle('classic', MODE === 'classic');
+  $('mode').value = MODE;
+  $('mode').onchange = () => {
+    if (!confirm(`Switch to ${$('mode').value === 'classic' ? 'Classic' : 'Updated'} mode? The editor reloads, so save first.`)) { $('mode').value = MODE; return; }
+    localStorage.setItem('amMode', $('mode').value);
+    go(currentId);
+  };
 
   function toast(msg, ms = 2500, action) {
     const t = $('toast');
@@ -42,7 +50,7 @@
     $('stage').appendChild(player);
     AniMachine.player = player;
     await player.ruffle().load({
-      url: 'AniMachine.swf',
+      url: MODE === 'classic' ? 'AniMachine-classic.swf' : 'AniMachine.swf',
       parameters: { id: currentId, caption, isLogged: '1', animatorId: 'local' },
       allowScriptAccess: true,
       autoplay: 'on',
@@ -129,11 +137,22 @@
   }
 
   // ---------- files ----------
-  function download(doc) {
+  async function download(doc) {
     const blob = new Blob([doc.data], { type: 'application/xml' });
+    const fileName = (doc.name || 'animation').replace(/[^\w\- ]+/g, '_') + '.animachine';
+    // Save As: let the user pick the folder and name, where the browser allows it.
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await showSaveFilePicker({ suggestedName: fileName, types: [{ description: 'AniMachine animation', accept: { 'application/xml': ['.animachine'] } }] });
+        const w = await h.createWritable();
+        await w.write(blob); await w.close();
+        toast(`Saved as ${h.name}.`);
+        return;
+      } catch (e) { if (e.name === 'AbortError') return; }
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = (doc.name || 'animation').replace(/[^\w\- ]+/g, '_') + '.animachine';
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -168,4 +187,5 @@
 
   start();
   renderLib();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
