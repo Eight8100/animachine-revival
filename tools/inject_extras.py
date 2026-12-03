@@ -36,8 +36,6 @@ PROGRAM = [
     *callback("amDuplicate", [], call(M, "CopyShapes") + call(M, "PasteShapes")),
     # Restore zoom: back to 100 % and centred, then redraw the handles
     *callback("amZoomReset", [], call(member(M, "screen"), "ResetDoc") + call(M, "postZoom")),
-    # Add one frame after the current one (the editor's Insert)
-    *callback("amInsertFrame", [], call(M, "InsertFrame")),
     # Set the colour from a number (0xRRGGBB): update the picker, then colour the selection
     *callback("amSetColor", ["c"], call(member(M, "simpleColorPicker"), "SetCurrentColor", [var("c")])
               + call(M, "SetColor", [var("c")])),

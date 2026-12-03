@@ -1,7 +1,7 @@
 /* Updated mode only: extra tools around the editor.
  * Editor commands go through ExternalInterface callbacks that the Updated SWF
  * adds (tools/inject_extras.py): amSelectAll, amDuplicate, amZoomReset,
- * amInsertFrame, amSetColor, amGetColor.
+ * amSetColor, amGetColor.
  */
 (function () {
   'use strict';
@@ -24,15 +24,6 @@
 
   // ---------- toolbar ----------
   $('btnZoom').onclick = () => { cmd('amZoomReset'); AniMachine.player.focus(); };
-
-  $('btnFrames').onclick = async () => {
-    const n = parseInt(await AniMachine.ask('How many frames to add after the current one?', { input: '5', ok: 'Add' }), 10);
-    if (!(n > 0)) return;
-    const count = Math.min(n, 200);
-    for (let i = 0; i < count; i++) cmd('amInsertFrame');
-    AniMachine.notice(`Added ${count} frame${count === 1 ? '' : 's'} (copies of the current frame).`);
-    AniMachine.player.focus();
-  };
 
   const toHex = (n) => '#' + (n >>> 0 & 0xffffff).toString(16).padStart(6, '0');
   const colIn = $('colIn'), hexIn = $('hexIn');
