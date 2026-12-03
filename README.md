@@ -2,6 +2,10 @@
 
 A working, browser-based revival of **AniMachine**, the Anyboom "Shapeshifter" frame-by-frame shape animator (Flash 8 / ActionScript 2, "Beta 0.700"). It runs on [Ruffle](https://ruffle.rs), so it needs no Flash plugin and none of Anyboom's long-gone servers.
 
+## ▶ Use it: **https://eight8100.github.io/animachine-revival/**
+
+Just open the link. There's nothing to install, build or run. It works in any modern browser (Chrome, Edge, Firefox, Safari).
+
 ## What was broken, and what this fixes
 
 The archived `AniMachine.swf` depended on Anyboom's website for almost everything. On its own it stopped at **"Loading Config"** forever.
@@ -38,7 +42,9 @@ The archived `AniMachine.swf` depended on Anyboom's website for almost everythin
 
 Startup FlashVars: `id` (animation to load), `caption`, `isLogged`, `animatorId`.
 
-## Run it locally
+## For developers: run a local copy
+
+Only needed if you want to change the code. Everyone else can use the link above.
 
 ```bash
 python3 -I tools/logserver.py 8790
