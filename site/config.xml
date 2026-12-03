@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+  <urls>
+    <save>api/save</save>
+    <load>api/load</load>
+    <saveRedirect>animachineSaved</saveRedirect>
+    <saveIcon>api/saveIcon</saveIcon>
+    <help>help.html</help>
+    <soundslocation>sounds</soundslocation>
+    <soundsuploader>api/soundupload</soundsuploader>
+    <createGif>api/createGif</createGif>
+    <sendImage>api/sendImage</sendImage>
+  </urls>
+  <icon><width>100</width><height>75</height></icon>
+  <maxSoundFileSize>500</maxSoundFileSize>
+</config>

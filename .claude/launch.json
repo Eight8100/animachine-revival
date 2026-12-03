@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "animachine", "runtimeExecutable": "python3", "runtimeArgs": ["-I", "tools/logserver.py", "8790"], "port": 8790 }
+  ]
+}

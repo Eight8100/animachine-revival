@@ -1,0 +1,164 @@
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const S = AniMachine.store;
+  const params = new URLSearchParams(location.search);
+  let currentId = params.get('id') || '';
+
+  function toast(msg, ms = 2500) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), ms);
+  }
+  AniMachine.notice = (m) => toast(m, 4000);
+
+  let leaving = false;
+  function go(id) {
+    leaving = true;
+    const u = new URL(location.href);
+    if (id) u.searchParams.set('id', id); else u.searchParams.delete('id');
+    location.href = u.toString();
+  }
+
+  // ---------- player ----------
+  async function start() {
+    let caption = '';
+    if (currentId) {
+      const doc = await S.get('docs', currentId);
+      if (!doc) { toast('That animation is not saved in this browser.'); currentId = ''; history.replaceState(null, '', location.pathname); }
+      else { caption = doc.name; }
+    }
+    setTitle(caption);
+    const player = window.RufflePlayer.newest().createPlayer();
+    $('stage').appendChild(player);
+    AniMachine.player = player;
+    await player.ruffle().load({
+      url: 'AniMachine.swf',
+      parameters: { id: currentId, caption, isLogged: '1', animatorId: 'local' },
+      allowScriptAccess: true,
+      autoplay: 'on',
+      unmuteOverlay: 'hidden',
+      splashScreen: false,
+      letterbox: 'on',
+      contextMenu: 'rightClickOnly',
+      logLevel: new URLSearchParams(location.search).get('log') || 'error',
+      // The editor was built for a fast Flash Player; don't let Ruffle throttle it.
+      frameRate: null,
+      maxExecutionDuration: 60,
+    });
+  }
+
+  function setTitle(name) {
+    $('title').textContent = name ? name : (currentId ? '' : 'New animation (not saved yet)');
+    document.title = name ? `${name} – AniMachine` : 'AniMachine';
+    $('btnDl').disabled = !currentId;
+  }
+
+  AniMachine.onSaved = async (id) => {
+    currentId = id;
+    history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+    const doc = await S.get('docs', id);
+    setTitle(doc && doc.name);
+    toast('Saved in this browser. Use "Download file" to keep a copy.');
+    renderLib();
+  };
+
+  AniMachine.onGif = (url) => {
+    const name = ($('title').textContent || 'animation').replace(/[^\w\- ]+/g, '_');
+    $('gifImg').src = url;
+    $('gifDl').href = url;
+    $('gifDl').download = name + '.gif';
+    $('gifBox').hidden = false;
+  };
+  $('gifClose').onclick = () => { $('gifBox').hidden = true; };
+
+  // ---------- library ----------
+  const fmt = (t) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  async function renderLib() {
+    const docs = (await S.all('docs')).sort((a, b) => b.updated - a.updated);
+    const list = $('libList');
+    list.innerHTML = '';
+    if (!docs.length) { list.innerHTML = '<p class="empty">Nothing saved yet. Use SAVE inside the editor.</p>'; return; }
+    for (const d of docs) {
+      const row = document.createElement('div');
+      row.className = 'item';
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.title = 'Open';
+      name.textContent = d.name || 'Untitled';
+      const small = document.createElement('small');
+      small.textContent = fmt(d.updated) + (d.id === currentId ? ' · open now' : '');
+      name.appendChild(small);
+      name.onclick = () => go(d.id);
+      const dl = document.createElement('button');
+      dl.textContent = '⤓';
+      dl.title = 'Download';
+      dl.onclick = () => download(d);
+      const ren = document.createElement('button');
+      ren.textContent = '✎';
+      ren.title = 'Rename';
+      ren.onclick = async () => {
+        const n = prompt('New name:', d.name);
+        if (!n) return;
+        d.name = n.trim();
+        await S.put('docs', d.id, d);
+        if (d.id === currentId) setTitle(d.name);
+        renderLib();
+      };
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.title = 'Delete from this browser';
+      del.onclick = async () => {
+        if (!confirm(`Delete "${d.name}" from this browser? Downloaded copies are not affected.`)) return;
+        await S.del('docs', d.id);
+        if (d.id === currentId) go('');
+        else renderLib();
+      };
+      row.append(name, ren, dl, del);
+      list.appendChild(row);
+    }
+  }
+
+  // ---------- files ----------
+  function download(doc) {
+    const blob = new Blob([doc.data], { type: 'application/xml' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (doc.name || 'animation').replace(/[^\w\- ]+/g, '_') + '.animachine';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  $('btnDl').onclick = async () => {
+    const doc = currentId && (await S.get('docs', currentId));
+    if (doc) download(doc); else toast('Save the animation first (SAVE inside the editor).');
+  };
+
+  $('fileIn').onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const text = await f.text();
+    if (!/<doc[\s>]/.test(text.slice(0, 500)) && /^\s*</.test(text)) { toast('That does not look like an AniMachine file.'); return; }
+    const id = await AniMachine.nextId();
+    const name = f.name.replace(/\.(animachine|xml)$/i, '');
+    await S.put('docs', id, { id, name, desc: '', runtime: '', data: text, created: Date.now(), updated: Date.now() });
+    go(id);
+  };
+
+  $('btnNew').onclick = () => {
+    if (confirm('Start a new animation? Unsaved changes in the editor will be lost.')) go('');
+  };
+  $('btnLib').onclick = () => { $('lib').classList.toggle('open'); renderLib(); };
+
+  window.addEventListener('beforeunload', (e) => {
+    // The editor has no "dirty" flag we can read, so always ask when leaving.
+    if (AniMachine.player && !leaving) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  start();
+  renderLib();
+})();

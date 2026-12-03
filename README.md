@@ -1,0 +1,66 @@
+# AniMachine Revival
+
+A working, browser-based revival of **AniMachine**, the Anyboom "Shapeshifter" frame-by-frame shape animator (Flash 8 / ActionScript 2, "Beta 0.700"). It runs on [Ruffle](https://ruffle.rs), so it needs no Flash plugin and none of Anyboom's long-gone servers.
+
+## What was broken, and what this fixes
+
+The archived `AniMachine.swf` depended on Anyboom's website for almost everything. On its own it stopped at **"Loading Config"** forever.
+
+| Feature | Original SWF today | This revival |
+|---|---|---|
+| Start-up | Stuck on "Loading Config" (needed `config.xml` from the server) | Ships its own `config.xml` |
+| Save | Stuck on "Compressing Data" (needed a compressor script on the host page, then a server upload) | Compressor and save handled in the page. Animations are stored in the browser (IndexedDB) |
+| Load / open | Server only | **My animations** list, plus **Open file…** and **Download file** (`.animachine`, plain XML) |
+| Export to GIF | Button wired to nothing in this build, and the export window was attached to a container that didn't exist yet | Two tiny SWF patches; the GIF is decoded and encoded in the browser, then offered for download |
+| Sound upload | Uploaded to the server | Upload is caught and stored in the browser (not yet tested end to end, see below) |
+| Help | Opened a dead Anyboom URL | Local `help.html` |
+| Cursor | Hid the real pointer and drew a lagging XP-style cursor that trailed the mouse | Uses your normal system cursor, so there's no lag. The editor no longer shows its tool-specific cursor icons |
+| Backup / Restore | Flash local storage | Works as before (Ruffle keeps it in browser storage) |
+
+## How it works
+
+* `site/shim.js` stands in for the old server. Ruffle makes its network requests through `window.fetch`, so the shim answers the editor's `api/*` requests (save, load, icon, sound upload, per-frame GIF upload, create GIF) from IndexedDB. It also provides the `EditorToCompressor` ExternalInterface bridge that the editor expects on the page.
+* `site/gif.js` is a small animated-GIF encoder. The editor sends each frame as run-length encoded pixels compressed with LZW. The shim decodes them and builds the GIF.
+* `tools/patch_swf.py` applies same-length bytecode patches to `original/AniMachine.swf` and writes `site/AniMachine.swf`. Every patch must match exactly once, or nothing is written.
+* `tools/as2dis.py` is a minimal AS2 disassembler that was used to work all this out: `python3 -I tools/as2dis.py original/AniMachine.swf asm/`.
+
+### Server protocol (for reference)
+
+| Request | Sent | Expected reply |
+|---|---|---|
+| `config.xml` | – | `<config><urls>…</urls><icon>…</icon></config>` |
+| `save?name=&id=&runtime=&desc=` | POST body: document XML (after the compressor) | `<success id="N">name</success>` or `<error>msg</error>` |
+| `saveIcon?id=N` | POST body: serialised thumbnail | `<success/>` |
+| `load?id=N` | – | `<data>document</data>` |
+| `sendImage` | form: `frame`, `width`, `height`, `bgcolor`, `data` | `<DONE/>` |
+| `createGif` | form: `name`, `delay`, `max` | `<DONE gifPath="…"/>`, then it calls JS `gifURL(path)` |
+| ExternalInterface | `EditorToCompressor(action, START/chunk/END)` ⇄ `CompressorToEditor(...)` | |
+
+Startup FlashVars: `id` (animation to load), `caption`, `isLogged`, `animatorId`.
+
+## Run it locally
+
+```bash
+python3 -I tools/logserver.py 8790
+```
+
+Then open <http://localhost:8790/>. The server logs every request to `requests.log`. Add `&log=info` to the URL to see the editor's `trace()` output in the browser console.
+
+## Publish on GitHub Pages
+
+1. Create a GitHub repository and push this folder to its `main` branch.
+2. In the repository, go to **Settings → Pages → Build and deployment** and pick **GitHub Actions**.
+3. The workflow in `.github/workflows/pages.yml` checks the patches and publishes the `site/` folder.
+
+## Known limits
+
+* Saved animations live in the browser that made them. Clearing site data deletes them, so download a copy.
+* GIFs come out at the editor's built-in size, 145 × 100 pixels.
+* Uploaded sounds stay in the browser and are not inside downloaded files.
+* Old files saved on Anyboom's servers can't be opened if they used the server's compression format.
+
+## Credits and licences
+
+* AniMachine / Shapeshifter: originally made by Anyboom. The SWF in `original/` is the archived build, kept unchanged.
+* [Ruffle](https://github.com/ruffle-rs/ruffle) (MIT or Apache-2.0), bundled in `site/ruffle/` with its licence files.
+* The revival code (`site/*.js`, `site/*.html`, `tools/`) is new work.
