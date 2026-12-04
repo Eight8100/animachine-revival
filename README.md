@@ -12,9 +12,9 @@ A switch at the top right picks between:
 
 * **Retro:** the editor exactly as Aniboom shipped it, with only the two fixes it needs to run (`site/AniMachine-retro.swf`). Original drawn cursor, 145 × 100 GIFs.
 * **Classic:** Retro plus your system cursor (no drawn cursor, no hand over the whole canvas) and faster GIF export (`site/AniMachine-classic.swf`). Still 145 × 100 GIFs, no extra tools.
-* **Updated** (default): everything below plus quality-of-life extras: system cursors, 435 × 338 GIFs, **⟲ Zoom 100 %**, a colour box and hex field (RGB / HSL / hex), **Ctrl+A** select all, **Ctrl+D** duplicate, a selection box that follows the shapes' rotation (so stretching a rotated shape no longer skews it), PNG-frames ZIP and video (MP4/WebM) export, and Save As to a folder of your choice where the browser allows it.
+* **Updated** (default): everything below plus quality-of-life extras: system cursors, 435 × 338 GIFs, **⟲ Zoom 100 %**, a colour box and hex field (RGB / HSL / hex), **Ctrl+A** select all, **Ctrl+D** duplicate, **Alt/Option+drag** to drag off a copy, **Backspace** deletes, a selection box that follows the shapes' rotation (so stretching a rotated shape no longer skews it), PNG-frames ZIP and video (MP4/WebM) export, and Save As to a folder of your choice where the browser allows it.
 
-The "Beta 0.700" label beside the editor shows in Retro only; Classic says "Classic Mode" and Updated says "QoL Mode".
+The "Beta 0.700" label beside the editor shows in Retro only; Classic says "Classic Mode" and Updated says "QoL Mode", in Gillius ADF No2 Cond (a free Gill Sans look-alike), narrowed and thickened to match the original label's Gill Sans MT Condensed, and embedded in the SWF as glyph shapes.
 
 All modes work offline after the first visit (service worker) and can be installed as an app.
 
@@ -86,3 +86,4 @@ Then open <http://localhost:8790/>. The server logs every request to `requests.l
 * AniMachine / Shapeshifter: originally made by Aniboom. The SWF in `original/` is the archived build, kept unchanged.
 * [Ruffle](https://github.com/ruffle-rs/ruffle) (MIT or Apache-2.0), bundled in `site/ruffle/` with its licence files.
 * The revival code (`site/*.js`, `site/*.html`, `tools/`) is new work.
+* Gillius ADF No2 Cond by Hirwen Harendal (Arkandis Digital Foundry), GPL v2 or later with the font exception: the mode label's letters are made from it. The font and its README are in `tools/fonts/`.

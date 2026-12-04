@@ -1,7 +1,7 @@
 /* Offline support: every file the page loads is kept in a cache, so AniMachine
  * opens without internet once it has been opened online. Online, the network
  * comes first (so updates show up at once); the cache is the fallback. */
-const CACHE = 'animachine-v3';
+const CACHE = 'animachine-v4';
 const CORE = ['./', 'index.html', 'help.html', 'config.xml', 'favicon.svg', 'manifest.webmanifest',
   'gif.js', 'shim.js', 'cursor.js', 'updated.js', 'app.js', 'AniMachine.swf', 'AniMachine-classic.swf', 'AniMachine-retro.swf',
   'ruffle/ruffle.js'];

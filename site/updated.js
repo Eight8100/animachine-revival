@@ -22,6 +22,13 @@
     else if (k === 'd') { e.preventDefault(); cmd('amDuplicate'); }
   }, true);
 
+  // Alt / Option + drag duplicates: tell the editor about Alt on every press,
+  // before Ruffle handles it (capture phase on window runs first).
+  window.addEventListener('pointerdown', (e) => {
+    const p = AniMachine.player;
+    if (p && e.composedPath().includes(p)) cmd('amAltDown', e.altKey);
+  }, true);
+
   // ---------- toolbar ----------
   $('btnZoom').onclick = () => { cmd('amZoomReset'); AniMachine.player.focus(); };
 
