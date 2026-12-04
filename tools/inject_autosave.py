@@ -62,7 +62,10 @@ SERIALIZE = [
     ("label", "frm"),
     *get("i"), *member(member(get("m"), "frames"), "length"), "lt", "not", ("if", "frmEnd"),
     ("push", "f"), *member(get("m"), "frames"), *get("i"), "getMember", "defLocal",
-    ("push", "n"), *get("n"), *member(member(get("f"), "content"), "length"), "add2", "setVar",
+    # a frame nobody has drawn in has no content array yet: count it as 0
+    ("push", "n"), *get("n"), *member(member(get("f"), "content"), "length"),
+    "dup", ("push", None), "eq2", "not", ("if", "counted"), "pop", ("push", 0), ("label", "counted"),
+    "add2", "setVar",
     *s(mcall(get("f"), "Serialize")),
     ("push", "i"), *get("i"), ("push", 1), "add2", "setVar",
     ("jump", "frm"),
