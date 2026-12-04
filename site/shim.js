@@ -142,6 +142,36 @@
     },
   };
 
+  // ---------- sound slots: the SFX folder buttons (tools/inject_sound.py) ----------
+  // The editor locks itself and asks for an MP3; store it where the editor
+  // loads sounds from (sounds/<name>, answered below) and hand it the name.
+  window.amPickSound = function (slot) {
+    const p = AniMachine.player;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.mp3,audio/mpeg';
+    let done = false;
+    const finish = async (file) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener('focus', onFocus);
+      if (file && !/\.mp3$/i.test(file.name) && file.type !== 'audio/mpeg') {
+        AniMachine.notice('Sounds must be MP3 files.');
+        file = null;
+      }
+      if (!file) { p.amSoundCancel(); return; }
+      const name = safeName(file.name);
+      await store.put('sounds', name, new Blob([file], { type: 'audio/mpeg' }));
+      p.amSoundPicked(slot, name);
+    };
+    input.onchange = () => finish(input.files[0]);
+    input.oncancel = () => finish(null);
+    // Browsers without the cancel event: the window gets focus back when the picker closes.
+    const onFocus = () => setTimeout(() => { if (!input.files.length) finish(null); }, 1000);
+    window.addEventListener('focus', onFocus);
+    input.click();
+  };
+
   // ---------- GIF export ----------
   // For each frame the editor posts (LoadVars): width, height, bgcolor and
   // data = LZW(RLE(pixels)). Then createGif posts name, delay, max.

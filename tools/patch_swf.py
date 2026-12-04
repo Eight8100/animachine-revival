@@ -22,6 +22,8 @@ import avm1  # noqa: E402
 import inject_cursor  # noqa: E402
 import inject_extras  # noqa: E402
 import inject_selbox  # noqa: E402
+import inject_sound  # noqa: E402
+import inject_autosave  # noqa: E402
 
 # Width of exported GIFs in pixels (the editor's own default was 145).
 GIF_WIDTH = inject_cursor.GIF_WIDTH
@@ -145,9 +147,10 @@ def label_patches():
 
 # Which patches (by index into PATCHES) and injected code each build gets.
 BUILDS = {
-    "retro": ([0, 1], None),
-    "classic": ([0, 1, 3], lambda: inject_cursor.CURSOR),
-    "updated": ([0, 1, 2, 3], lambda: inject_cursor.PROGRAM + inject_extras.PROGRAM + inject_selbox.PROGRAM),
+    "retro": ([0, 1], lambda: inject_sound.PROGRAM),
+    "classic": ([0, 1, 3], lambda: inject_cursor.CURSOR + inject_sound.PROGRAM + inject_autosave.PROGRAM),
+    "updated": ([0, 1, 2, 3], lambda: inject_cursor.PROGRAM + inject_extras.PROGRAM + inject_selbox.PROGRAM
+                + inject_sound.PROGRAM + inject_autosave.PROGRAM),
 }
 
 
@@ -177,7 +180,8 @@ def main(src, dst, build="updated"):
     body = avm1.insert_before_tag(
         body, lambda code, data: code == 12 and b"animationId" in data,
         avm1.do_action_tag(code()))
-    print("injected:", "system cursors" if build == "classic" else "system cursors and editor extras")
+    print("injected:", {"retro": "sound picker", "classic": "system cursors, sound picker, autosave"}.get(
+        build, "system cursors, editor extras, sound picker, autosave"))
     open(dst, "wb").write(bytes(body[:8]) + zlib.compress(bytes(body[8:]), 9))
 
 if __name__ == "__main__":

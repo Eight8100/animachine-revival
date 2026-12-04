@@ -29,6 +29,7 @@
     if (p && e.composedPath().includes(p)) cmd('amAltDown', e.altKey);
   }, true);
 
+
   // ---------- toolbar ----------
   $('btnZoom').onclick = () => { cmd('amZoomReset'); AniMachine.player.focus(); };
 

@@ -58,6 +58,11 @@
     if (id) u.searchParams.set('id', id); else u.searchParams.delete('id');
     location.href = u.toString();
   }
+  AniMachine.go = go;
+  AniMachine.currentId = () => currentId;
+  AniMachine.currentName = () => (currentId ? $('title').textContent : '');
+  // Unsaved changes? Classic and Updated know (autosave.js); Retro always assumes so.
+  const dirty = () => (AniMachine.isDirty ? AniMachine.isDirty() : true);
 
   // ---------- player ----------
   async function start() {
@@ -128,7 +133,9 @@
       const small = document.createElement('small');
       small.textContent = fmt(d.updated) + (d.id === currentId ? ' · open now' : '');
       name.appendChild(small);
-      name.onclick = () => go(d.id);
+      name.onclick = async () => {
+        if (d.id === currentId || !dirty() || await ask(`Open "${d.name || 'Untitled'}"? Unsaved changes in the editor will be lost.`, { ok: 'Open' })) go(d.id);
+      };
       const dl = document.createElement('button');
       dl.textContent = '⤓';
       dl.title = 'Download';
@@ -191,6 +198,7 @@
     if (!f) return;
     const text = await f.text();
     if (!/<doc[\s>]/.test(text.slice(0, 500)) && /^\s*</.test(text)) { toast('That does not look like an AniMachine file.'); return; }
+    if (dirty() && !(await ask('Open this file? Unsaved changes in the editor will be lost.', { ok: 'Open' }))) return;
     const id = await AniMachine.nextId();
     const name = f.name.replace(/\.(animachine|xml)$/i, '');
     await S.put('docs', id, { id, name, desc: '', runtime: '', data: text, created: Date.now(), updated: Date.now() });
@@ -198,14 +206,27 @@
   };
 
   $('btnNew').onclick = async () => {
-    if (await ask('Start a new animation? Unsaved changes in the editor will be lost.', { ok: 'Start new' })) go('');
+    if (!dirty() || await ask('Start a new animation? Unsaved changes in the editor will be lost.', { ok: 'Start new' })) go('');
   };
   $('btnLib').onclick = () => { $('lib').classList.toggle('open'); renderLib(); };
 
   window.addEventListener('beforeunload', (e) => {
-    // The editor has no "dirty" flag we can read, so always ask when leaving.
-    if (AniMachine.player && !leaving) { e.preventDefault(); e.returnValue = ''; }
+    if (AniMachine.player && !leaving && dirty()) { e.preventDefault(); e.returnValue = ''; }
   });
+
+  // ---------- shortcut list (Classic and Updated) ----------
+  const showKeys = () => { if (!$('keys').open) $('keys').showModal(); };
+  $('btnKeys').onclick = showKeys;
+  $('keys').onclose = () => AniMachine.player && AniMachine.player.focus();
+  if (MODE !== 'retro') {
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+      e.preventDefault(); e.stopImmediatePropagation();  // the editor would invert colours on "/"
+      showKeys();
+    }, true);
+  }
 
   start();
   renderLib();

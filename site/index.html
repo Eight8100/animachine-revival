@@ -42,7 +42,17 @@
   #gifBox h2 { margin:0 0 12px; font-size:16px; }
   #gifBox img { max-width:min(80vw, 900px); max-height:70vh; background:#fff; display:block; margin:0 auto 12px; }
   #gifBox .row { display:flex; gap:8px; justify-content:center; }
-  body.classic .upd, body.retro .upd { display:none !important; }
+  body.classic .upd, body.retro .upd, body.retro .qol { display:none !important; }
+  #keys { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:14px 18px; max-width:560px; max-height:86vh; overflow:auto; }
+  #keys::backdrop { background:#000a; }
+  #keys h2 { margin:0 0 8px; font-size:16px; }
+  #keys table { border-collapse:collapse; width:100%; font-size:13px; }
+  #keys td { padding:4px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  #keys td:last-child { white-space:nowrap; text-align:right; }
+  #keys tr.upd { display:table-row; }
+  #keys .tag { color:var(--accent); font-size:11px; margin-left:6px; }
+  #keys p { color:var(--dim); font-size:12px; margin:8px 0 0; }
+  kbd { background:#1d1f23; border:1px solid #4a4f59; border-bottom-width:2px; border-radius:4px; padding:0 5px; font:12px ui-monospace, monospace; }
   .upd { display:inline-flex; align-items:center; gap:6px; }
   #upbar { display:flex; align-items:center; gap:6px; padding:0 0 0 8px; border-left:1px solid var(--line); }
   #colIn { width:30px; height:28px; padding:0; border:1px solid #4a4f59; border-radius:6px; background:none; cursor:pointer; }
@@ -69,6 +79,7 @@
     <input type="color" id="colIn" title="Pick a colour (also takes RGB / HSL / hex) for the selected shapes">
     <input id="hexIn" maxlength="7" placeholder="hex" title="Type a hex colour, like FF8800, then Enter" spellcheck="false">
   </span>
+  <button id="btnKeys" class="qol" title="Keyboard shortcuts (?)">⌨ Shortcuts</button>
   <span id="title"></span>
   <label title="Updated: bigger GIFs and extra tools. Classic: the original editor with your normal mouse cursor. Retro: exactly as Aniboom shipped it, drawn cursor and all.">Mode
     <select id="mode"><option value="updated">Updated</option><option value="classic">Classic</option><option value="retro">Retro</option></select></label>
@@ -79,6 +90,33 @@
 </main>
 <div id="gifBox" hidden><div class="card"><h2>Your GIF</h2><img id="gifImg" alt="Exported animation"><div class="row"><a id="gifDl" class="btn" download="animation.gif">Download GIF</a><button id="pngDl" class="upd">PNG frames (ZIP)</button><button id="vidDl" class="upd">Video</button><button id="gifClose">Close</button></div></div></div>
 <dialog id="ask"><form method="dialog"><p id="askText"></p><input id="askIn" autocomplete="off"><div class="row" style="flex-direction:row-reverse;justify-content:flex-start"><button value="ok" id="askOk">OK</button><button value="cancel" id="askNo">Cancel</button></div></form></dialog>
+<dialog id="keys"><h2>Keyboard shortcuts</h2><table>
+<tr><td>Selection tool</td><td><kbd>q</kbd></td></tr>
+<tr><td>Move the view</td><td><kbd>Space</kbd> + drag</td></tr>
+<tr><td>Undo</td><td><kbd>z</kbd></td></tr>
+<tr><td>Copy / cut / paste</td><td><kbd>c</kbd> <kbd>x</kbd> <kbd>v</kbd></td></tr>
+<tr><td>Delete the selection</td><td><kbd>Delete</kbd></td></tr>
+<tr class="upd"><td>Delete the selection (Mac delete key)<span class="tag">Updated</span></td><td><kbd>Backspace</kbd></td></tr>
+<tr class="upd"><td>Select all<span class="tag">Updated</span></td><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td></tr>
+<tr class="upd"><td>Duplicate<span class="tag">Updated</span></td><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td></tr>
+<tr class="upd"><td>Drag off a copy<span class="tag">Updated</span></td><td><kbd>Alt</kbd> + drag</td></tr>
+<tr><td>Nudge 1 px / 10 px</td><td>Arrows / <kbd>Shift</kbd>+arrows</td></tr>
+<tr><td>Move along one axis only</td><td><kbd>Shift</kbd> + drag</td></tr>
+<tr><td>Add to / remove from the selection</td><td><kbd>Shift</kbd> + click</td></tr>
+<tr><td>Bring forward / send back</td><td><kbd>Ctrl</kbd>+<kbd>↑</kbd> / <kbd>Ctrl</kbd>+<kbd>↓</kbd></td></tr>
+<tr><td>Invert colours</td><td><kbd>/</kbd></td></tr>
+<tr><td>Zoom in / out</td><td><kbd>=</kbd> / <kbd>-</kbd>, mouse wheel</td></tr>
+<tr><td>Zoom back to 100 %</td><td>double-click the magnifier</td></tr>
+<tr><td>Wire-frame view</td><td><kbd>w</kbd></td></tr>
+<tr><td>Onion skin</td><td><kbd>o</kbd></td></tr>
+<tr><td>Add frame</td><td><kbd>Insert</kbd></td></tr>
+<tr><td>Next / previous frame</td><td><kbd>&gt;</kbd> / <kbd>&lt;</kbd></td></tr>
+<tr><td>Play / stop</td><td><kbd>Enter</kbd></td></tr>
+<tr><td>Sound slots 1–4</td><td><kbd>1</kbd>–<kbd>4</kbd></td></tr>
+<tr><td>New animation</td><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td></tr>
+<tr><td>Help</td><td><kbd>F1</kbd></td></tr>
+<tr><td>This list</td><td><kbd>?</kbd></td></tr>
+</table><p>Click inside the editor first. Alt is Option on a Mac.</p><form method="dialog" style="text-align:right;margin-top:10px"><button>Close</button></form></dialog>
 <div id="toast"></div>
 <script src="gif.js"></script>
 <script src="shim.js"></script>
@@ -86,5 +124,6 @@
 <script src="ruffle/ruffle.js"></script>
 <script src="updated.js"></script>
 <script src="app.js"></script>
+<script src="autosave.js"></script>
 </body>
 </html>

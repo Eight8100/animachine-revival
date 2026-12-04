@@ -79,6 +79,55 @@ def backspace_deletes():
         *mcall(get("Key"), "addListener", [get("amKeys")]), "pop",
     ]
 
+def shift_drag():
+    """Shift + drag moves the selection along one axis only. The editor already
+    locks the axis while Shift is down during a move (TransformTool.refreshMove),
+    but Shift held *before* pressing makes a press on a shape toggle it in or out
+    of the selection instead. Now Shift + press on a selected shape starts a
+    move (locked); if the mouse didn't move, it toggles the shape as before.
+    """
+    fp = member(member(var("_global"), "Frame"), "prototype")
+    tp = member(member(var("_global"), "TransformTool"), "prototype")
+    this = get("this")
+    tt = member(this, "transTool")
+    shift = key_down(16)
+    frame = member(member(this, "main"), "currentFrame")
+    return [
+        *fp, ("push", "amShapePress"), *member(fp, "handleShapePress"), "setMember",
+        *fp, ("push", "handleShapePress"),
+        ("func", ["shape"], [
+            *shift, "not", ("if", "orig"),
+            *key_down(71), ("if", "orig"),
+            *member(this, "selectionGroup"), ("push", None), "eq2", ("if", "orig"),
+            *mcall(member(this, "selectionGroup"), "shapeExists", [get("shape")]), "not", ("if", "orig"),
+            *this, ("push", "amClickToggle"), *get("shape"), "setMember",
+            *tt, ("push", "deltaX"), ("push", 0), "setMember",
+            *tt, ("push", "deltaY"), ("push", 0), "setMember",
+            # Shift took the box's press handler away (so presses reach shapes); FakePress needs it
+            *mcall(tt, "startFrameInteractive"), "pop",
+            *mcall(tt, "FakePress"), "pop",
+            ("jump", "end"),
+            ("label", "orig"),
+            *mcall(this, "amShapePress", [get("shape")]), "pop",
+            ("label", "end"),
+        ]),
+        "setMember",
+        *tp, ("push", "amStopMove"), *member(tp, "stopMove"), "setMember",
+        *tp, ("push", "stopMove"),
+        ("func", [], [
+            *mcall(this, "amStopMove"), "pop",
+            ("push", "s"), *member(frame, "amClickToggle"), "defLocal",
+            *get("s"), ("push", None), "eq2", ("if", "end"),
+            *frame, ("push", "amClickToggle"), ("push", None), "setMember",
+            *member(this, "deltaX"), ("push", 0), "eq2", "not", ("if", "end"),
+            *member(this, "deltaY"), ("push", 0), "eq2", "not", ("if", "end"),
+            *mcall(frame, "toggleShape", [get("s")]), "pop",
+            ("label", "end"),
+        ]),
+        "setMember",
+    ]
+
+
 PROGRAM = [
     # Ctrl+A: select every shape in the current frame
     *callback("amSelectAll", [], call(member(M, "currentFrame"), "SelectAll")
@@ -92,14 +141,18 @@ PROGRAM = [
               + call(M, "SetColor", [var("c")])),
     # Current colour, so the page can show it as hex
     *callback("amGetColor", [], [*member(M, "currentColor"), "return"]),
-    # For tests: "frames,shapes in this frame,zoom %"
+    # For tests: "frames,shapes in this frame,zoom %,selection box x,y"
     *callback("amInfo", [], [*member(member(M, "frames"), "length"), ("push", ","), "add2",
                              *member(member(member(M, "currentFrame"), "content"), "length"), "add2",
-                             ("push", ","), "add2", *member(member(M, "screen"), "Zoom"), "add2", "return"]),
+                             ("push", ","), "add2", *member(member(M, "screen"), "Zoom"), "add2",
+                             ("push", ","), "add2", *member(member(member(member(M, "currentFrame"), "transTool"), "handleMC"), "_x"), "add2",
+                             ("push", ","), "add2", *member(member(member(member(M, "currentFrame"), "transTool"), "handleMC"), "_y"), "add2",
+                             "return"]),
     # The page reports whether Alt / Option was held for each mouse press
     # (Ruffle doesn't always get the Alt key itself, e.g. Option on a Mac).
     *callback("amAltDown", ["a"], [*var("_global"), ("push", "amAlt"), *var("a"), "setMember"]),
     *alt_drag_duplicate(),
     *backspace_deletes(),
+    *shift_drag(),
     ("push", "[AniMachine] updated-mode commands ready"), "trace",
 ]
