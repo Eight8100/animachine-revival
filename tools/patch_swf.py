@@ -9,12 +9,13 @@ Retro:   only the two fixes the editor needs to work at all (export button and
 Classic: Retro + system cursors (no drawn cursor, no hand over big areas) and
          faster GIF export. Still 145 x 100 GIFs, no extra tools.
 Updated: everything (bigger GIFs, extra tools, rotated selection box).
+The "Beta 0.700" label shows in Retro only; Classic says "Classic Mode", Updated "QoL Mode".
 
 Each patch replaces an exact byte sequence inside the decompressed SWF with
 another of the same length, so no offsets or tag lengths change. A patch
 that does not match exactly once aborts the whole run.
 """
-import os, sys, zlib
+import os, struct, sys, zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import avm1  # noqa: E402
@@ -60,6 +61,44 @@ PATCHES = [
     ),
 ]
 
+# The "Beta 0.700" label (right of the editor) is two static texts placed on the
+# main timeline: "Beta" (char 453, depth 397) and "0.700" (char 454, depth 398).
+# Their embedded font only has those letters, so Classic and Updated point the two
+# placements at new text fields instead: one line of text, and an empty one.
+LABEL_IDS = (2000, 2001)
+LABEL_TEXT = {"classic": "Classic Mode", "updated": "QoL Mode"}
+
+
+def _rect(xmin, xmax, ymin, ymax):
+    vals = (xmin, xmax, ymin, ymax)
+    n = max(v.bit_length() for v in vals) + 1
+    bits = f"{n:05b}" + "".join(format(v & ((1 << n) - 1), f"0{n}b") for v in vals)
+    bits += "0" * (-len(bits) % 8)
+    return bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
+
+
+def _edit_text(cid, text):
+    """DefineEditText: read-only, not selectable, device font, dark grey, one centred line.
+    It sits under the "Beta" placement (x 620.75, scale 0.507 on stage), so the box
+    spans stage x 610..678 (the space left of the panel's curved edge) and
+    355 twips is about 9 px on stage."""
+    body = struct.pack("<H", cid) + _rect(-424, 2258, 320, 900)
+    body += bytes([0x80 | 0x08 | 0x04 | 0x01, 0x10 | 0x20])  # HasText ReadOnly HasTextColor HasFont / NoSelect HasLayout
+    body += struct.pack("<HH", 452, 355) + bytes([0x22, 0x22, 0x22, 0xFF])
+    body += struct.pack("<BHHHh", 2, 0, 0, 0, 0)  # centred, no margins
+    body += b"\x00" + text.encode() + b"\x00"  # no variable name, initial text
+    return struct.pack("<HI", (37 << 6) | 0x3F, len(body)) + body
+
+
+def label_patches():
+    return [
+        ("Label: 'Beta' placement shows the new mode text",
+         bytes.fromhex("8f06068d01c501"), bytes.fromhex("8f06068d01") + struct.pack("<H", LABEL_IDS[0])),
+        ("Label: '0.700' placement shows an empty field",
+         bytes.fromhex("8f06068e01c601"), bytes.fromhex("8f06068e01") + struct.pack("<H", LABEL_IDS[1])),
+    ]
+
+
 # Which patches (by index into PATCHES) and injected code each build gets.
 BUILDS = {
     "retro": ([0, 1], None),
@@ -74,7 +113,12 @@ def main(src, dst, build="updated"):
     if raw[:3] != b"CWS":
         sys.exit("expected a zlib-compressed SWF (CWS)")
     body = bytearray(raw[:8] + zlib.decompress(raw[8:]))
-    for name, old, new in (PATCHES[i] for i in which):
+    patches = [PATCHES[i] for i in which] + (label_patches() if build in LABEL_TEXT else [])
+    if build in LABEL_TEXT:  # define the new text fields just before the label is placed
+        body = avm1.insert_before_tag(
+            body, lambda code, data: code == 26 and data[:3] == bytes.fromhex("068d01"),
+            _edit_text(LABEL_IDS[0], LABEL_TEXT[build]) + _edit_text(LABEL_IDS[1], ""))
+    for name, old, new in patches:
         assert len(old) == len(new), name
         n = body.count(old)
         if n != 1:

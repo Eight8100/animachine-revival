@@ -14,6 +14,8 @@ A switch at the top right picks between:
 * **Classic:** Retro plus your system cursor (no drawn cursor, no hand over the whole canvas) and faster GIF export (`site/AniMachine-classic.swf`). Still 145 × 100 GIFs, no extra tools.
 * **Updated** (default): everything below plus quality-of-life extras: system cursors, 435 × 338 GIFs, **⟲ Zoom 100 %**, a colour box and hex field (RGB / HSL / hex), **Ctrl+A** select all, **Ctrl+D** duplicate, a selection box that follows the shapes' rotation (so stretching a rotated shape no longer skews it), PNG-frames ZIP and video (MP4/WebM) export, and Save As to a folder of your choice where the browser allows it.
 
+The "Beta 0.700" label beside the editor shows in Retro only; Classic says "Classic Mode" and Updated says "QoL Mode".
+
 All modes work offline after the first visit (service worker) and can be installed as an app.
 
 ## What was broken, and what this fixes
