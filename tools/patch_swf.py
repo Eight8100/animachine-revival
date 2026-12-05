@@ -23,6 +23,7 @@ import inject_cursor  # noqa: E402
 import inject_extras  # noqa: E402
 import inject_selbox  # noqa: E402
 import inject_sound  # noqa: E402
+import inject_rotate  # noqa: E402
 import inject_autosave  # noqa: E402
 
 # Width of exported GIFs in pixels (the editor's own default was 145).
@@ -150,7 +151,7 @@ BUILDS = {
     "retro": ([0, 1], lambda: inject_sound.PROGRAM),
     "classic": ([0, 1, 3], lambda: inject_cursor.CURSOR + inject_sound.PROGRAM + inject_autosave.PROGRAM),
     "updated": ([0, 1, 2, 3], lambda: inject_cursor.PROGRAM + inject_extras.PROGRAM + inject_selbox.PROGRAM
-                + inject_sound.PROGRAM + inject_autosave.PROGRAM),
+                + inject_rotate.PROGRAM + inject_sound.PROGRAM + inject_autosave.PROGRAM),
 }
 
 
