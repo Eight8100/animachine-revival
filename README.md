@@ -83,7 +83,8 @@ Then open <http://localhost:8790/>. The server logs every request to `requests.l
 
 ## Credits and licences
 
-* AniMachine / Shapeshifter: originally made by Aniboom. The SWF in `original/` is the archived build, kept unchanged.
+* AniMachine / Shapeshifter: originally made by Aniboom. `original/AniMachine.swf` is the archived Beta 0.700 build, kept unchanged; the site is built from it.
+* `original/flash-2007.swf` is an earlier build, "v 0.52beta" (13 March 2007, from the Wayback Machine: `web.archive.org/web/20070316234851/http://www.aniboom.com/media/flash/flash.swf`), kept for the record only. It has no GIF export, backup/restore or save compression yet, and fetched its settings from an Aniboom web service. Its code is obfuscated and it does not run in Ruffle: the interface appears but nothing responds.
 * [Ruffle](https://github.com/ruffle-rs/ruffle) (MIT or Apache-2.0), bundled in `site/ruffle/` with its licence files.
 * The revival code (`site/*.js`, `site/*.html`, `tools/`) is new work.
 * Gillius ADF No2 Cond by Hirwen Harendal (Arkandis Digital Foundry), GPL v2 or later with the font exception: the mode label's letters are made from it. The font and its README are in `tools/fonts/`.
