@@ -4,13 +4,15 @@
   const S = AniMachine.store;
   const params = new URLSearchParams(location.search);
   let currentId = params.get('id') || '';
-  const SWF = { updated: 'AniMachine.swf', classic: 'AniMachine-classic.swf', retro: 'AniMachine-retro.swf' };
+  const SWF = { updated: 'AniMachine.swf', classic: 'AniMachine-classic.swf', retro: 'AniMachine-retro.swf', beta: 'AniMachine-beta.swf' };
   const MODE = SWF[localStorage.getItem('amMode')] ? localStorage.getItem('amMode') : 'updated';
   document.body.classList.add(MODE);
+  // Beta 0.52 (2007) is kept as it was, like Retro: no page extras.
+  if (MODE === 'beta') document.body.classList.add('retro');
   $('mode').value = MODE;
   $('mode').onchange = async () => {
     const next = $('mode').value;
-    if (!(await AniMachine.ask(`Switch to ${next[0].toUpperCase() + next.slice(1)} mode? The editor reloads, so save your work first.`, { ok: 'Switch' }))) { $('mode').value = MODE; return; }
+    if (!(await AniMachine.ask(`Switch to ${$('mode').selectedOptions[0].textContent}? The editor reloads, so save your work first.`, { ok: 'Switch' }))) { $('mode').value = MODE; return; }
     localStorage.setItem('amMode', next);
     go(currentId);
   };
@@ -78,7 +80,7 @@
     AniMachine.player = player;
     await player.ruffle().load({
       url: SWF[MODE],
-      parameters: { id: currentId, caption, isLogged: '1', animatorId: 'local' },
+      parameters: { id: currentId, animationId: currentId, caption, isLogged: '1', animatorId: 'local' },
       allowScriptAccess: true,
       autoplay: 'on',
       unmuteOverlay: 'hidden',
@@ -218,7 +220,7 @@
   const showKeys = () => { if (!$('keys').open) $('keys').showModal(); };
   $('btnKeys').onclick = showKeys;
   $('keys').onclose = () => AniMachine.player && AniMachine.player.focus();
-  if (MODE !== 'retro') {
+  if (!document.body.classList.contains('retro')) {
     window.addEventListener('keydown', (e) => {
       if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
       const a = document.activeElement;

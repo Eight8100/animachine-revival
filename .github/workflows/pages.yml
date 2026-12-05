@@ -23,6 +23,7 @@ jobs:
           python3 -I tools/patch_swf.py original/AniMachine.swf /tmp/check.swf && cmp /tmp/check.swf site/AniMachine.swf
           python3 -I tools/patch_swf.py --classic original/AniMachine.swf /tmp/classic.swf && cmp /tmp/classic.swf site/AniMachine-classic.swf
           python3 -I tools/patch_swf.py --retro original/AniMachine.swf /tmp/retro.swf && cmp /tmp/retro.swf site/AniMachine-retro.swf
+          python3 -I tools/build052.py original/flash-2007.swf /tmp/beta.swf && cmp /tmp/beta.swf site/AniMachine-beta.swf
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

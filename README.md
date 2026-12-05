@@ -13,6 +13,7 @@ A switch at the top right picks between:
 * **Retro:** the editor exactly as Aniboom shipped it, with only the fixes it needs to run (`site/AniMachine-retro.swf`): GIF export, and the SFX folder buttons (they asked for the file through Flash's FileReferenceList, which Ruffle lacks, so the editor locked up; the page's file picker is used instead). Original drawn cursor, 145 × 100 GIFs.
 * **Classic:** Retro plus your system cursor (no drawn cursor, no hand over the whole canvas) and faster GIF export (`site/AniMachine-classic.swf`), a **⌨ Shortcuts** list (or press **?**), and autosave: unsaved work is kept in the browser every few seconds and offered back next time, and leaving or starting a new animation only warns when something is unsaved. Still 145 × 100 GIFs, no extra editor tools.
 * **Updated** (default): everything below plus quality-of-life extras: system cursors, 435 × 338 GIFs, **⟲ Zoom 100 %**, a colour box and hex field (RGB / HSL / hex), **Ctrl+A** select all, **Ctrl+D** duplicate, **Alt/Option+drag** to drag off a copy, **Shift+drag** on a selected shape moves it along one axis (the original only did this when Shift was pressed mid-drag), **Backspace** deletes, a selection box that follows the shapes' rotation (so stretching a rotated shape no longer skews it), PNG-frames ZIP and video (MP4/WebM) export, and Save As to a folder of your choice where the browser allows it.
+* **Beta 0.52 (2007):** an early version, v0.52beta, as archived in March 2007 (`site/AniMachine-beta.swf`, built from `original/flash-2007.swf`). Four shapes in black or white, no GIF export, no backup/restore. Kept as it was, like Retro, with only the fixes it needs to run (see *Beta 0.52* below). Its saves use the same format, so they open in the other modes too.
 
 The "Beta 0.700" label beside the editor shows in Retro only; Classic says "Classic Mode" and Updated says "QoL Mode", in Gillius ADF No2 Cond (a free Gill Sans look-alike), narrowed and thickened to match the original label's Gill Sans MT Condensed, and embedded in the SWF as glyph shapes.
 
@@ -42,7 +43,18 @@ The archived `AniMachine.swf` depended on Aniboom's website for almost everythin
 * `tools/inject_selbox.py` (Updated build only) wraps `TransformTool.Draw` so the box is rebuilt in the shapes' own orientation when they all share one.
 * `site/sw.js` caches every file for offline use.
 * `tools/patch_swf.py` applies same-length bytecode patches to `original/AniMachine.swf` and writes `site/AniMachine.swf`. Every patch must match exactly once, or nothing is written. It then injects the cursor and extras code. `--classic` builds the Classic SWF (export fixes + system cursors), `--retro` the Retro SWF (export fixes only).
+* `tools/build052.py` builds the Beta 0.52 SWF (see below).
 * `tools/as2dis.py` is a minimal AS2 disassembler that was used to work all this out: `python3 -I tools/as2dis.py original/AniMachine.swf asm/`.
+
+### Beta 0.52
+
+`original/flash-2007.swf` (from the Wayback Machine, March 2007) was obfuscated, and Ruffle drew its interface but nothing responded. `tools/build052.py` makes it work:
+
+1. `tools/deobf052.py` removes the obfuscation. Each code block hid its real code in a "state machine" on a variable named `"\x01"`, and started by jumping *backwards out of the block* into a filler tag (code 253) just before it. The old Flash Player read code straight from the file, so that worked there; Ruffle keeps each block to itself, so the classes were never defined. The deobfuscator runs the junk, records the real instructions (following both sides of real `if`s), and writes them back as plain code, including the `onClipEvent` code in PlaceObject2 tags. Result: 133 blocks, all clean.
+2. The beta had a time bomb: `TimeBombB.GetPermission()` refused to start the editor after April 2007 (and wrote a "burned" flag to local storage). It now always says yes.
+3. The SFX folder fix from the other modes (`tools/inject_sound.py`).
+
+Its FlashVars (`animationId`, `caption`, `isLogged`, `animatorId`) and config keys are the same as 0.700's, so the same page and shim serve it.
 
 ### Server protocol (for reference)
 
@@ -56,7 +68,7 @@ The archived `AniMachine.swf` depended on Aniboom's website for almost everythin
 | `createGif` | form: `name`, `delay`, `max` | `<DONE gifPath="…"/>`, then it calls JS `gifURL(path)` |
 | ExternalInterface | `EditorToCompressor(action, START/chunk/END)` ⇄ `CompressorToEditor(...)` | |
 
-Startup FlashVars: `id` (animation to load), `caption`, `isLogged`, `animatorId`.
+Startup FlashVars: `id` / `animationId` (animation to load), `caption`, `isLogged`, `animatorId`.
 
 ## For developers: run a local copy
 
