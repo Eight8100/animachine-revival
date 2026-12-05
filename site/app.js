@@ -194,15 +194,47 @@
     if (doc) download(doc); else toast('Save the animation first (SAVE inside the editor).');
   };
 
+  // A Flash local file (.sol) from the editor's BACKUP button: the backed-up
+  // animation is the string "tempFile" (AMF0 or AMF3). Returns it, or null.
+  function solTempFile(bytes) {
+    const key = new TextEncoder().encode('tempFile');
+    const utf8 = (a, b) => new TextDecoder().decode(bytes.subarray(a, b));
+    for (let i = 0; i + key.length < bytes.length; i++) {
+      let k = 0;
+      while (k < key.length && bytes[i + k] === key[k]) k++;
+      if (k < key.length) continue;
+      const v = i + key.length;
+      if (bytes[i - 2] === 0 && bytes[i - 1] === key.length) {          // AMF0 name
+        if (bytes[v] === 0x02) { const n = bytes[v + 1] << 8 | bytes[v + 2]; return utf8(v + 3, v + 3 + n); }
+        if (bytes[v] === 0x0c) { const n = (bytes[v + 1] << 24 | bytes[v + 2] << 16 | bytes[v + 3] << 8 | bytes[v + 4]) >>> 0; return utf8(v + 5, v + 5 + n); }
+      }
+      if (bytes[i - 1] === (key.length << 1 | 1) && bytes[v] === 0x06) { // AMF3 name, string value
+        let n = 0, p = v + 1;
+        for (let j = 0; j < 4; j++) {
+          const b = bytes[p++];
+          if (j === 3) { n = n << 8 | b; break; }
+          n = n << 7 | (b & 0x7f);
+          if (!(b & 0x80)) break;
+        }
+        return utf8(p, p + (n >> 1));
+      }
+    }
+    return null;
+  }
+
   $('fileIn').onchange = async (e) => {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    const text = await f.text();
+    let text;
+    if (/\.sol$/i.test(f.name)) {
+      text = solTempFile(new Uint8Array(await f.arrayBuffer()));
+      if (!text) { toast('No backed-up animation found in that .sol file.'); return; }
+    } else text = await f.text();
     if (!/<doc[\s>]/.test(text.slice(0, 500)) && /^\s*</.test(text)) { toast('That does not look like an AniMachine file.'); return; }
     if (dirty() && !(await ask('Open this file? Unsaved changes in the editor will be lost.', { ok: 'Open' }))) return;
     const id = await AniMachine.nextId();
-    const name = f.name.replace(/\.(animachine|xml)$/i, '');
+    const name = /\.sol$/i.test(f.name) ? 'Recovered backup' : f.name.replace(/\.(animachine|xml)$/i, '');
     await S.put('docs', id, { id, name, desc: '', runtime: '', data: text, created: Date.now(), updated: Date.now() });
     go(id);
   };

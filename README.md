@@ -32,7 +32,7 @@ The archived `AniMachine.swf` depended on Aniboom's website for almost everythin
 | Sound upload | Uploaded to the server | Upload is caught and stored in the browser (not yet tested end to end, see below) |
 | Help | Opened a dead Aniboom URL | Local `help.html` |
 | Cursor | Hid the real pointer and drew a lagging XP-style cursor. Large areas such as the canvas showed the hand | Your normal system cursor, with no lag. The hand only appears on buttons. Proper cursors for move, rotate, resize (the arrow turns to match the handle), pivot, pan, zoom and the colour dropper |
-| Backup / Restore | Flash local storage | Works as before (Ruffle keeps it in browser storage) |
+| Backup / Restore | Flash local storage | Works as before (Ruffle keeps it in browser storage). **Open file…** also takes an old Flash backup file, `shapeShifter_backup3.sol`, and opens the animation in it |
 
 ## How it works
 
@@ -67,6 +67,19 @@ Its FlashVars (`animationId`, `caption`, `isLogged`, `animatorId`) and config ke
 | `sendImage` | form: `frame`, `width`, `height`, `bgcolor`, `data` | `<DONE/>` |
 | `createGif` | form: `name`, `delay`, `max` | `<DONE gifPath="…"/>`, then it calls JS `gifURL(path)` |
 | ExternalInterface | `EditorToCompressor(action, START/chunk/END)` ⇄ `CompressorToEditor(...)` | |
+
+### Old backups (.sol)
+
+BACKUP saved one animation (the last one backed up) to a Flash local file, `shapeShifter_backup3.sol`, on the user's own computer, never on Aniboom's servers. So copies may still be on old computers, in Flash Player's `#SharedObjects` folder under `www.aniboom.com`:
+
+* Windows XP: `C:\Documents and Settings\<name>\Application Data\Macromedia\Flash Player\#SharedObjects\…`
+* Windows Vista and later: `C:\Users\<name>\AppData\Roaming\Macromedia\Flash Player\#SharedObjects\…`
+* Chrome's built-in Flash: `…\AppData\Local\Google\Chrome\User Data\Default\Pepper Data\Shockwave Flash\WritableRoot\#SharedObjects\…`
+* Mac: `~/Library/Preferences/Macromedia/Flash Player/#SharedObjects/…`
+
+The animation is the `tempFile` string inside it (AMF0 or AMF3), the same `<doc>` XML a save writes. **Open file…** reads it and adds it to *My animations* as "Recovered backup".
+
+Animations saved to Aniboom's servers are gone: the Wayback Machine never captured the load service (`LoadShapeshifterService.aspx` / `LoadShapeshifterForPlayerService.aspx`) while the site was live; its only captures are 2023–2026 parked-domain pages.
 
 Startup FlashVars: `id` / `animationId` (animation to load), `caption`, `isLogged`, `animatorId`.
 
